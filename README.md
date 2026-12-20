@@ -24,9 +24,28 @@ Une adresse peut appartenir à plusieurs familles. Chaque fiche donne l'adresse,
 
 - Filtres par famille, par arrondissement et par nom.
 - Fiche de chaque adresse, lien vers Google Maps.
+- Distance et temps de marche entre chaque étape du parcours.
+- Import d'une sélection personnelle, gardée sur l'appareil.
 - Parcours : ajout d'étapes, réordonnancement, optimisation de l'ordre (plus proche voisin puis 2-opt), départ depuis sa position, distance et temps de marche, ouverture dans Google Maps, lien partageable (`#p=…`).
 - « Parcours de 4 autour » : compose un parcours avec les trois adresses les plus proches.
 - Six parcours suggérés par quartier.
+
+## Ma sélection (adresses privées)
+
+« À propos » → « Importer un fichier d'adresses » charge un fichier JSON d'adresses personnelles. Elles sont enregistrées dans le navigateur de l'appareil (`localStorage`), s'affichent dans une quatrième famille « Ma sélection » et ne sont ni publiées ni envoyées. « Supprimer ma sélection » les efface. Aucune donnée personnelle ne se trouve dans ce dépôt.
+
+Format attendu, un tableau d'objets :
+
+```json
+[{ "name": "Nom", "addr": "1 rue Exemple", "arr": 11, "lat": 48.86, "lon": 2.37,
+   "type": "bistrot", "note": "texte court", "url": "https://…" }]
+```
+
+`name`, `lat` et `lon` sont obligatoires. Une adresse portant le même nom qu'une adresse publique est ignorée.
+
+## Design
+
+Identité propre au projet, tirée du vocabulaire de la rue parisienne : bleu émail et cadre vert des plaques de rue, zinc du comptoir, moutarde pour les prix. Une seule famille de caractères, Bricolage Grotesque. La fiche d'une adresse prend la forme d'une plaque de rue ; c'est le seul élément appuyé, le reste est tenu par des filets.
 
 ## Sources des distinctions
 
@@ -70,4 +89,4 @@ En local : `python3 -m http.server` dans le dossier, puis ouvrir `http://localho
 ## Crédits
 
 Fond de carte © contributeurs OpenStreetMap (ODbL). Carte : Leaflet. Itinéraires piétons : serveur OSRM de la FOSSGIS.
-Adresses : Base Adresse Nationale (Licence Ouverte). Police de titrage : Fraunces (SIL OFL).
+Adresses : Base Adresse Nationale (Licence Ouverte). Police : Bricolage Grotesque (SIL OFL).

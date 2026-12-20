@@ -5,190 +5,209 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet de tables — Paris, adresses primées</title>
 <meta name="description" content="Carte interactive indépendante des tables parisiennes distinguées aux palmarès Lebey, avec composition de parcours à pied.">
-<meta name="theme-color" content="#1F4A3A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F4A3A'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23B98B2F' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23F5F0E6'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1B3F8B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232F6B4F'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='%231B3F8B'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23E0A526'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
+/* Jetons : la plaque de rue parisienne (émail bleu, cadre vert), le zinc du comptoir, la moutarde de table. */
 :root{
-  --paper:#F5F0E6; --paper-2:#EDE6D6; --line:#D8CEBB;
-  --ink:#1D1B18; --ink-2:#5B564C;
-  --green:#1F4A3A; --green-2:#2E6A53;
-  --brass:#B98B2F; --brass-2:#E9D6A6;
-  --radius:14px; --shadow:0 6px 24px rgba(29,27,24,.16);
-  --serif:"Fraunces",Georgia,"Times New Roman",serif;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --email:#1B3F8B;      /* bleu des plaques de rue */
+  --cadre:#2F6B4F;      /* vert du cadre des plaques, sert au parcours */
+  --ardoise:#23272B;    /* texte */
+  --zinc:#E4E7E8;       /* fond */
+  --craie:#FBFBF8;      /* surfaces */
+  --moutarde:#E0A526;   /* unique accent : les prix */
+  --gris:#5E666C; --filet:#C9CED1;
+  --f:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:var(--sans);color:var(--ink);background:var(--paper);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--f);font-size:16px;line-height:1.45;color:var(--ardoise);background:var(--zinc);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
+:focus-visible{outline:3px solid var(--moutarde);outline-offset:2px}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 
-/* En-tête */
-header{background:var(--green);color:var(--paper);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;z-index:1200}
-.brand{flex:1;min-width:0}
-.brand h1{font-family:var(--serif);font-weight:700;font-size:20px;line-height:1.1;margin:0;letter-spacing:.2px;white-space:nowrap}
-.wide{display:none}.narrow{display:inline-block;font-family:var(--serif);font-style:italic;font-weight:700;width:10px;text-align:center}
-.brand p{margin:2px 0 0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtn{border:1px solid rgba(245,240,230,.35);background:transparent;color:var(--paper);border-radius:999px;padding:8px 12px;font-size:13px;white-space:nowrap}
-.hbtn.solid{background:var(--brass);border-color:var(--brass);color:#1D1B18;font-weight:600}
-.hbtn .n{display:inline-block;min-width:18px;text-align:center;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11px;padding:1px 5px;margin-left:5px}
+/* Bandeau */
+.bandeau{background:var(--email);color:#fff;padding:calc(env(safe-area-inset-top) + 9px) 12px 9px;display:flex;align-items:center;gap:10px;z-index:1200;border-bottom:4px solid var(--cadre)}
+.marque{flex:1;min-width:0}
+.marque h1{font-size:21px;line-height:1;margin:0;font-weight:800;font-stretch:78%;letter-spacing:.01em;white-space:nowrap}
+.marque p{margin:3px 0 0;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-lien{border:0;background:transparent;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.b-parcours{border:2px solid #fff;background:transparent;color:#fff;border-radius:4px;padding:6px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.b-parcours b{font-weight:800;margin-left:6px}
 
 /* Filtres */
-.filters{background:var(--paper);border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;z-index:1100}
-.filters::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;display:flex;align-items:center;gap:7px}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.chip{color:var(--ink-2);opacity:.6}
-.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);opacity:1;font-weight:600}
-.filters select,.filters input{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;height:34px}
-.filters input{width:150px}
+.filtres{background:var(--craie);border-bottom:1px solid var(--filet);padding:8px 10px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;z-index:1100}
+.filtres::-webkit-scrollbar{display:none}
+.puce{flex:none;border:1px solid var(--filet);background:transparent;border-radius:4px;padding:6px 10px;font-size:14px;display:flex;align-items:center;gap:7px;color:var(--gris)}
+.puce i{width:11px;height:11px;border-radius:50%;display:inline-block;opacity:.35}
+.puce[aria-pressed="true"]{border-color:var(--ardoise);color:var(--ardoise);font-weight:600}
+.puce[aria-pressed="true"] i{opacity:1}
+.puce[hidden]{display:none}
+.filtres select,.filtres input{flex:none;border:1px solid var(--filet);background:#fff;border-radius:4px;padding:6px 10px;font-size:14px;height:35px}
+.filtres input{width:150px}
 
 /* Carte */
 main{position:relative;flex:1;min-height:0}
-#map{position:absolute;inset:0;background:var(--paper-2)}
-.leaflet-tile-pane{filter:grayscale(.72) sepia(.28) brightness(1.04) contrast(.94)}
-.leaflet-container{font-family:var(--sans);background:var(--paper-2)}
-.leaflet-control-attribution{font-size:10px;background:rgba(245,240,230,.85)!important}
-.pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid var(--paper);box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
-.pin span{transform:rotate(45deg);font-size:12px;font-weight:700;color:var(--paper);line-height:1}
-.pin.prix{background:var(--brass)} .pin.prix span{color:#1D1B18}
-.pin.table{background:var(--ink)}
-.pin.bistrot{background:var(--green-2)}
-.pin.sel{outline:3px solid var(--brass);outline-offset:2px;z-index:999}
-.pin.stop{background:var(--paper);border-color:var(--green)} .pin.stop span{color:var(--green);font-size:13px}
-.me{width:16px;height:16px;border-radius:50%;background:#2B6CB0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,108,176,.25)}
-.mapbtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
-.mapbtns button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);font-size:18px}
+#map{position:absolute;inset:0;background:var(--zinc)}
+.leaflet-tile-pane{filter:grayscale(.85) brightness(1.04) contrast(.9)}
+.leaflet-container{font-family:var(--f);background:var(--zinc)}
+.leaflet-control-attribution{font-size:10px;background:rgba(251,251,248,.85)!important}
+.pt{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(35,39,43,.5);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;line-height:1}
+.pt.prix{background:var(--moutarde)}
+.pt.table{background:var(--ardoise)}
+.pt.bistrot{background:var(--email)}
+.pt.perso{background:#fff;border-color:var(--email);width:18px;height:18px}
+.pt.sel{box-shadow:0 0 0 4px var(--moutarde),0 1px 4px rgba(35,39,43,.5)}
+.pt.etape{background:#fff;color:var(--cadre);border-color:var(--cadre);width:28px;height:28px;font-size:14px}
+.moi{width:16px;height:16px;border-radius:50%;background:#C8372D;border:3px solid #fff;box-shadow:0 0 0 6px rgba(200,55,45,.22)}
+.outils{position:absolute;right:10px;top:10px;z-index:1000;display:flex;flex-direction:column;gap:6px}
+.outils button{border:1px solid var(--filet);background:var(--craie);border-radius:4px;padding:8px 10px;font-size:13px;font-weight:600;box-shadow:0 1px 3px rgba(35,39,43,.25)}
 
-/* Panneau */
-#panel{position:absolute;left:0;right:0;bottom:0;z-index:1150;background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(29,27,24,.22);display:flex;flex-direction:column;height:calc(96px + env(safe-area-inset-bottom));transition:height .28s ease;padding-bottom:env(safe-area-inset-bottom)}
-body.half #panel{height:56%}
-body.full #panel{height:90%}
-.grab{flex:none;border:0;background:transparent;padding:8px 0 4px;width:100%}
-.grab:before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
-.tabs{flex:none;display:flex;gap:6px;padding:4px 12px 10px;border-bottom:1px solid var(--line)}
-.tab{flex:1;border:0;background:var(--paper-2);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;color:var(--ink-2)}
-.tab[aria-selected="true"]{background:var(--green);color:var(--paper)}
-.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
-.view{display:none}.view.on{display:block}
-h2{font-family:var(--serif);font-size:22px;margin:0 0 4px;line-height:1.15}
-h3{font-family:var(--serif);font-size:16px;margin:18px 0 8px}
-.muted{color:var(--ink-2);font-size:13px}
-.count{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:2px 0 10px}
+/* Volet */
+#volet{position:absolute;left:0;right:0;bottom:0;z-index:1150;background:var(--craie);border-top:1px solid var(--filet);border-radius:12px 12px 0 0;box-shadow:0 -6px 20px rgba(35,39,43,.18);display:flex;flex-direction:column;height:calc(92px + env(safe-area-inset-bottom));transition:height .24s ease;padding-bottom:env(safe-area-inset-bottom)}
+body.mi #volet{height:57%}
+body.haut #volet{height:90%}
+.poignee{flex:none;border:0;background:transparent;padding:8px 0 2px;width:100%}
+.poignee:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--filet);margin:0 auto}
+.onglets{flex:none;display:flex;padding:0 12px;border-bottom:1px solid var(--filet)}
+.onglet{flex:1;border:0;background:transparent;padding:10px 4px 9px;font-size:15px;color:var(--gris);border-bottom:3px solid transparent;margin-bottom:-1px}
+.onglet[aria-selected="true"]{color:var(--email);font-weight:700;border-bottom-color:var(--email)}
+.defile{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+.vue{display:none}.vue.on{display:block}
+h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:800;font-stretch:80%}
+h3{font-size:16px;margin:22px 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.aide{color:var(--gris);font-size:14px;max-width:62ch}
 
-.row{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px dashed var(--line);width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-top:0}
-.row .dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
-.row b{display:block;font-size:15px}
-.row small{color:var(--ink-2);font-size:12.5px}
-.row .arr{margin-left:auto;flex:none;font-family:var(--serif);font-size:13px;color:var(--ink-2)}
-.dot.prix{background:var(--brass)}.dot.table{background:var(--ink)}.dot.bistrot{background:var(--green-2)}
+/* Liste */
+.ligne{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;padding:10px 2px;border:0;border-bottom:1px solid var(--filet);width:100%;text-align:left;background:transparent}
+.ligne .p{width:11px;height:11px;border-radius:50%;align-self:center}
+.ligne strong{display:block;font-size:16px;font-weight:600}
+.ligne span span{display:block;color:var(--gris);font-size:13.5px}
+.ligne .a{font-size:13.5px;color:var(--gris);font-variant-numeric:tabular-nums}
+.p.prix{background:var(--moutarde)}.p.table{background:var(--ardoise)}.p.bistrot{background:var(--email)}.p.perso{background:#fff;box-shadow:inset 0 0 0 3px var(--email)}
 
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green-2);font-weight:700}
-.dist{list-style:none;padding:0;margin:10px 0 0}
-.dist li{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px}
-.dist .y{flex:none;min-width:66px;font-family:var(--serif);font-weight:700;color:var(--brass)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
-.btn.primary{background:var(--green);border-color:var(--green);color:var(--paper)}
-.btn.brass{background:var(--brass);border-color:var(--brass);color:#1D1B18}
-.btn.ghost{border-color:var(--line);color:var(--ink-2)}
-.btn:disabled{opacity:.45}
+/* La plaque : seul élément appuyé de la page */
+.plaque{background:var(--email);color:#fff;border:5px solid var(--cadre);border-radius:3px;padding:26px 20px 20px;text-align:center;position:relative;margin:14px 0 16px}
+.plaque .arrt{position:absolute;top:-5px;left:50%;transform:translate(-50%,-55%);background:var(--email);border:5px solid var(--cadre);border-radius:3px;padding:1px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.plaque h2{font-size:clamp(26px,8vw,34px);font-stretch:75%;letter-spacing:.02em;margin:0 0 4px;overflow-wrap:anywhere}
+.plaque p{margin:0;font-size:15px;opacity:.92}
+.titres{list-style:none;padding:0;margin:0 0 4px}
+.titres li{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--filet);font-size:15px}
+.titres .an{font-weight:800;font-variant-numeric:tabular-nums}
+.titres li.or .an{color:#9A6B00}
+.qui{font-size:15px;margin:10px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{border:2px solid var(--email);background:transparent;border-radius:4px;padding:9px 14px;font-size:15px;font-weight:600;text-decoration:none;color:var(--email);display:inline-block}
+.btn.plein{background:var(--email);color:#fff}
+.btn.discret{border-color:var(--filet);color:var(--gris);font-weight:400}
+.btn:disabled{opacity:.4}
+.btn[hidden]{display:none}
 
-.stop{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
-.stop .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--paper);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-.stop .txt{flex:1;min-width:0}
-.stop .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stop .txt small{color:var(--ink-2);font-size:12px}
-.stop button{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}
-.totals{display:flex;gap:10px;margin:12px 0}
-.totals div{flex:1;background:var(--paper-2);border-radius:12px;padding:10px 12px}
-.totals b{display:block;font-family:var(--serif);font-size:20px}
-.totals span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.sugg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sugg button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px}
-.sugg b{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.2}
-.sugg small{color:var(--ink-2);font-size:12px}
-.note{font-size:12px;color:var(--ink-2);background:var(--paper-2);border-radius:10px;padding:9px 11px;margin-top:10px}
-#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;font-size:13px;z-index:1300;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center}
-#toast.on{opacity:1}
+/* Parcours : une vraie séquence, donc numérotée */
+.etapes{list-style:none;padding:0;margin:14px 0 0}
+.etapes li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0}
+.etapes li.entre{display:block;padding:0}
+.etapes .n{width:28px;height:28px;border-radius:50%;border:3px solid var(--cadre);color:var(--cadre);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.etapes .t{min-width:0;background:transparent;border:0;text-align:left;padding:0}
+.etapes .t strong{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etapes .t span{color:var(--gris);font-size:13.5px}
+.etapes .m{display:flex;gap:4px}
+.etapes .m button{width:34px;height:34px;border-radius:4px;border:1px solid var(--filet);background:#fff;font-size:15px}
+.etapes .trajet{display:block;padding:0 0 0 13px;margin-left:13px;border-left:3px dotted var(--cadre);color:var(--cadre);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:26px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ardoise);margin-top:8px;padding-top:10px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.total span:first-child{font-weight:400;font-size:15px}
+.idees button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--filet);background:transparent;padding:11px 2px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.idees strong{font-size:16px;font-weight:600}
+.idees span{color:var(--gris);font-size:13.5px;white-space:nowrap}
+.info{font-size:14px;color:var(--gris);border-left:3px solid var(--filet);padding:2px 0 2px 10px;margin:14px 0 0;max-width:62ch}
+#message{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ardoise);color:#fff;padding:9px 14px;border-radius:4px;font-size:14px;z-index:1300;opacity:0;pointer-events:none;transition:opacity .15s;max-width:86%;text-align:center}
+#message.on{opacity:1}
 
-dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
-dialog::backdrop{background:rgba(29,27,24,.5)}
-dialog .in{padding:20px;max-height:80vh;overflow:auto}
-dialog p,dialog li{font-size:14px;line-height:1.5}
-dialog ul{padding-left:18px}
+dialog{border:0;border-radius:6px;padding:0;max-width:560px;width:calc(100% - 28px);background:var(--craie);color:var(--ardoise);box-shadow:0 10px 40px rgba(35,39,43,.35)}
+dialog::backdrop{background:rgba(35,39,43,.55)}
+dialog .dedans{padding:22px;max-height:82vh;overflow:auto}
+dialog p,dialog li{font-size:15px;max-width:62ch}
+dialog ul{padding-left:18px;margin:0 0 10px}
 
+@media (prefers-reduced-motion:reduce){#volet,#message{transition:none}}
 @media (min-width:900px){
-  #panel{left:14px;top:14px;bottom:14px;right:auto;width:390px;height:auto!important;border-radius:18px;box-shadow:var(--shadow)}
-  .grab{display:none}.tabs{padding-top:12px}
-  .mapbtns{top:14px;right:14px}
-  .brand h1{font-size:24px}
-  .wide{display:inline}.narrow{display:none}
-  .filters{padding:10px 14px}
+  #volet{left:14px;top:14px;bottom:14px;right:auto;width:400px;height:auto!important;border:1px solid var(--filet);border-radius:6px;box-shadow:0 4px 18px rgba(35,39,43,.2)}
+  .poignee{display:none}.onglets{padding-top:6px}
+  .outils{top:14px;right:14px}
+  .marque h1{font-size:26px}
+  .filtres{padding:10px 14px}
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
-    <div class="brand">
+  <header class="bandeau">
+    <div class="marque">
       <h1>Carnet de tables</h1>
-      <p>Paris · adresses primées<span class="wide"> · carte indépendante</span></p>
+      <p>Paris, adresses primées</p>
     </div>
-    <button class="hbtn" id="btnAbout" aria-label="À propos et sources"><span class="wide">À propos</span><span class="narrow">i</span></button>
-    <button class="hbtn solid" id="btnRoute">Parcours<span class="n" id="routeN">0</span></button>
+    <button class="b-lien" id="btnAbout">À propos</button>
+    <button class="b-parcours" id="btnRoute">Parcours<b id="routeN">0</b></button>
   </header>
 
-  <div class="filters" role="toolbar" aria-label="Filtres">
-    <button class="chip" data-tag="prix" aria-pressed="true"><i style="background:var(--brass)"></i>Prix &amp; coups de cœur</button>
-    <button class="chip" data-tag="table" aria-pressed="true"><i style="background:var(--ink)"></i>Grandes tables</button>
-    <button class="chip" data-tag="bistrot" aria-pressed="true"><i style="background:var(--green-2)"></i>Bistrots</button>
+  <div class="filtres" role="toolbar" aria-label="Filtres">
+    <button class="puce" data-tag="prix" aria-pressed="true"><i style="background:var(--moutarde)"></i>Prix et coups de cœur</button>
+    <button class="puce" data-tag="table" aria-pressed="true"><i style="background:var(--ardoise)"></i>Grandes tables</button>
+    <button class="puce" data-tag="bistrot" aria-pressed="true"><i style="background:var(--email)"></i>Bistrots</button>
+    <button class="puce" data-tag="perso" aria-pressed="true" id="pucePerso" hidden><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--email)"></i>Ma sélection</button>
     <select id="selArr" aria-label="Arrondissement"><option value="all">Tous les arrondissements</option></select>
-    <input id="q" type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom">
+    <input id="q" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom">
   </div>
 
   <main>
     <div id="map" aria-label="Carte de Paris"></div>
-    <div class="mapbtns">
-      <button id="btnLocate" title="Ma position" aria-label="Ma position">◎</button>
-      <button id="btnFit" title="Tout voir" aria-label="Tout voir">⤢</button>
+    <div class="outils">
+      <button id="btnLocate">Ma position</button>
+      <button id="btnFit">Tout voir</button>
     </div>
-    <div id="toast" role="status"></div>
+    <div id="message" role="status"></div>
 
-    <section id="panel" aria-label="Adresses et parcours">
-      <button class="grab" id="grab" aria-label="Agrandir ou réduire le panneau"></button>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-view="list" aria-selected="true">Adresses</button>
-        <button class="tab" role="tab" data-view="place" aria-selected="false">Fiche</button>
-        <button class="tab" role="tab" data-view="route" aria-selected="false">Parcours</button>
+    <section id="volet" aria-label="Adresses et parcours">
+      <button class="poignee" id="grab" aria-label="Agrandir ou réduire le volet"></button>
+      <div class="onglets" role="tablist">
+        <button class="onglet" role="tab" data-view="list" aria-selected="true">Adresses</button>
+        <button class="onglet" role="tab" data-view="place" aria-selected="false">Fiche</button>
+        <button class="onglet" role="tab" data-view="route" aria-selected="false">Parcours</button>
       </div>
-      <div class="scroll">
-        <div class="view on" id="v-list"></div>
-        <div class="view" id="v-place"></div>
-        <div class="view" id="v-route"></div>
+      <div class="defile">
+        <div class="vue on" id="v-list"></div>
+        <div class="vue" id="v-place"></div>
+        <div class="vue" id="v-route"></div>
       </div>
     </section>
   </main>
 </div>
 
 <dialog id="about">
-  <div class="in">
+  <div class="dedans">
     <h2>À propos de cette carte</h2>
-    <p><strong>Projet personnel et indépendant.</strong> Cette page n'est ni éditée, ni validée, ni sponsorisée par le Guide Lebey ou ses éditeurs, et n'en reprend ni les textes, ni les notes, ni l'identité visuelle.</p>
-    <p>Elle situe sur une carte les adresses parisiennes dont une distinction Lebey a été <strong>rendue publique dans la presse</strong> : prix du meilleur bistrot, meilleures créations culinaires, coups de cœur, lauréats de l'édition 2027 et palmarès 2024 des restaurants et bistrots parisiens. Chaque ligne indique l'année ou l'édition concernée.</p>
+    <p>Projet personnel et indépendant. Cette page n'est ni éditée, ni validée, ni sponsorisée par le Guide Lebey ou ses éditeurs, et n'en reprend ni les textes, ni les notes, ni l'identité visuelle.</p>
+    <p>Elle situe les adresses parisiennes dont une distinction Lebey a été rendue publique dans la presse : meilleur bistrot, meilleures créations culinaires, coups de cœur, lauréats de l'édition 2027, palmarès 2024 des restaurants et des bistrots. Chaque ligne porte son année.</p>
     <ul>
-      <li>Ce n'est <strong>pas</strong> la sélection complète du guide (210 adresses dans l'édition 2027) : pour celle-ci, le guide lui-même reste la référence.</li>
+      <li>Ce n'est pas la sélection complète du guide, qui reste la référence.</li>
       <li>Les palmarès sont datés : une adresse a pu changer de chef, déménager ou fermer. Vérifiez avant de vous déplacer.</li>
       <li>Les temps de marche sont des estimations.</li>
     </ul>
-    <p class="muted">Sources des distinctions : L'Hôtellerie Restauration, Au cœur du CHR, Saveurs, CNews, LesRestos.com (détail dans le README du dépôt). Fond de carte © contributeurs OpenStreetMap. Itinéraires piétons : serveur OSRM de la FOSSGIS. Adresses : Base Adresse Nationale.</p>
-    <div class="actions"><button class="btn primary" id="aboutClose">Fermer</button></div>
+    <h3>Ma sélection</h3>
+    <p>Vous pouvez ajouter vos propres adresses depuis un fichier. Elles sont enregistrées dans ce navigateur, sur cet appareil, et ne sont envoyées nulle part.</p>
+    <div class="actions">
+      <button class="btn" id="btnImport">Importer un fichier d'adresses</button>
+      <button class="btn discret" id="btnForget" hidden>Supprimer ma sélection</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+    <p class="aide" style="margin-top:18px">Sources des distinctions : L'Hôtellerie Restauration, Au cœur du CHR, Saveurs, CNews, LesRestos.com. Fond de carte : contributeurs OpenStreetMap. Itinéraires piétons : serveur OSRM de la FOSSGIS. Adresses : Base Adresse Nationale.</p>
+    <div class="actions"><button class="btn plein" id="aboutClose">Fermer</button></div>
   </div>
 </dialog>
 
@@ -197,31 +216,50 @@ dialog ul{padding-left:18px}
 <script>
 (function(){
 "use strict";
-var PLACES = (window.CARNET_PLACES||[]).slice();
-var byId = {}; PLACES.forEach(function(p){ byId[p.id]=p; });
-var TAGLABEL = {prix:"Prix & coups de cœur", table:"Grande table", bistrot:"Bistrot"};
+var store = { get:function(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }, del:function(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+var PUBLIC = (window.CARNET_PLACES||[]).slice(), byId = {};
+PUBLIC.forEach(function(p){ byId[p.id]=p; });
+
+/* Ma sélection : adresses importées par l'utilisateur, gardées dans ce navigateur uniquement. */
+function cleanPerso(list){
+  var out=[], seen={};
+  (Array.isArray(list)?list:[]).forEach(function(r){
+    if(!r || typeof r.name!=="string" || !r.name.trim()) return;
+    var lat=Number(r.lat), lon=Number(r.lon);
+    if(!(lat>48.5&&lat<49.2&&lon>1.9&&lon<2.8)) return;
+    var id="x-"+String(r.id||r.name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^x-/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(id==="x-" || seen[id] || byId[id.slice(2)]) return; seen[id]=1;
+    var arr=parseInt(r.arr,10);
+    out.push({id:id, name:r.name.trim().slice(0,80), arr:(arr>=1&&arr<=20)?arr:null, addr:String(r.addr||"").slice(0,120), lat:lat, lon:lon,
+      type:r.type==="restaurant"?"restaurant":"bistrot", tags:["perso"], who:null, dist:[],
+      note:r.note?String(r.note).slice(0,140):null, comment:r.comment?String(r.comment).slice(0,280):null,
+      url:(typeof r.url==="string" && /^https:\/\//.test(r.url))?r.url:null});
+  });
+  return out.slice(0,600);
+}
+var PERSO = cleanPerso(store.get("carnet.perso"));
+var PLACES = PUBLIC.concat(PERSO);
+PERSO.forEach(function(p){ byId[p.id]=p; });
+
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
 var ord = function(n){ return n==null ? "Paris" : (n===1 ? "1er" : n+"e"); };
 var norm = function(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); };
-var store = { get:function(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
-
-var state = { tags:{prix:true,table:true,bistrot:true}, arr:"all", q:"", sel:null, route:[], me:null, fromMe:false, leg:null };
+var state = { tags:{prix:true,table:true,bistrot:true,perso:true}, arr:"all", q:"", sel:null, route:[], me:null, fromMe:false, leg:null, legs:null };
+if(PERSO.length){ $("#pucePerso").hidden=false; $("#btnForget").hidden=false; }
 
 /* ---------- Carte ---------- */
-var map = L.map("map",{zoomControl:false, attributionControl:true}).setView([48.8625,2.335],13);
+var map = L.map("map",{zoomControl:false}).setView([48.8625,2.335],13);
 L.control.zoom({position:"bottomright"}).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
   attribution:'© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 var markers = {}, routeLine = null, meMarker = null;
-
-function mainTag(p){ return p.tags.indexOf("prix")>=0 ? "prix" : (p.tags.indexOf("table")>=0 ? "table" : "bistrot"); }
+function mainTag(p){ var t=p.tags; return t.indexOf("perso")>=0 ? "perso" : (t.indexOf("prix")>=0 ? "prix" : (t.indexOf("table")>=0 ? "table" : "bistrot")); }
 function icon(p){
-  var i = state.route.indexOf(p.id), cls = "pin ", txt = "";
-  if(i>=0){ cls += "stop"; txt = String(i+1); }
-  else { var t = mainTag(p); cls += t; txt = t==="prix" ? "★" : ""; }
+  var i = state.route.indexOf(p.id), cls = "pt ", txt = "", s = 22;
+  if(i>=0){ cls += "etape"; txt = String(i+1); s = 28; } else { cls += mainTag(p); if(mainTag(p)==="perso") s = 18; }
   if(state.sel===p.id) cls += " sel";
-  return L.divIcon({className:"", html:'<div class="'+cls+'"><span>'+txt+'</span></div>', iconSize:[26,26], iconAnchor:[13,24]});
+  return L.divIcon({className:"", html:'<div class="'+cls+'">'+txt+'</div>', iconSize:[s,s], iconAnchor:[s/2,s/2]});
 }
 PLACES.forEach(function(p){
   var m = L.marker([p.lat,p.lon],{icon:icon(p), title:p.name, keyboard:true});
@@ -236,48 +274,53 @@ function visible(p){
 }
 function refreshMarkers(){
   PLACES.forEach(function(p){
-    var show = visible(p) || state.route.indexOf(p.id)>=0 || state.sel===p.id, m = markers[p.id];
-    if(show){ if(!map.hasLayer(m)) m.addTo(map); m.setIcon(icon(p)); m.setZIndexOffset(state.route.indexOf(p.id)>=0||state.sel===p.id ? 1000 : 0); }
+    var inR = state.route.indexOf(p.id)>=0, show = visible(p) || inR || state.sel===p.id, m = markers[p.id];
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); m.setIcon(icon(p)); m.setZIndexOffset(inR||state.sel===p.id ? 1000 : (mainTag(p)==="perso" ? -100 : 0)); }
     else if(map.hasLayer(m)) map.removeLayer(m);
   });
 }
 
-/* ---------- Panneau ---------- */
+/* ---------- Volet ---------- */
 var isWide = function(){ return window.matchMedia("(min-width:900px)").matches; };
-function sheet(mode){ document.body.classList.remove("half","full"); if(mode) document.body.classList.add(mode); }
+function sheet(mode){ document.body.classList.remove("mi","haut"); if(mode) document.body.classList.add(mode); }
 function view(name){
   ["list","place","route"].forEach(function(v){
     $("#v-"+v).classList.toggle("on", v===name);
-    document.querySelector('.tab[data-view="'+v+'"]').setAttribute("aria-selected", v===name ? "true":"false");
+    document.querySelector('.onglet[data-view="'+v+'"]').setAttribute("aria-selected", v===name ? "true":"false");
   });
-  document.querySelector(".scroll").scrollTop = 0;
+  document.querySelector(".defile").scrollTop = 0;
 }
-function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); },2600); }
+var quiet = false;
+function say(msg){ if(quiet) return; var t=$("#message"); t.textContent=msg; t.classList.add("on"); clearTimeout(say._t); say._t=setTimeout(function(){ t.classList.remove("on"); },2800); }
 
 function renderList(){
   var items = PLACES.filter(visible).sort(function(a,b){ return (a.arr||99)-(b.arr||99) || a.name.localeCompare(b.name,"fr"); });
-  var h = '<div class="count">'+items.length+' adresse'+(items.length>1?"s":"")+' sur '+PLACES.length+'</div>';
-  if(!items.length) h += '<p class="muted">Aucune adresse ne correspond à ces filtres.</p>';
+  var h = '<p class="aide">'+items.length+' adresse'+(items.length>1?"s":"")+' sur '+PLACES.length+'</p>';
+  if(!items.length) h += '<p>Aucune adresse ne correspond. Réactivez une famille ou effacez la recherche.</p>';
   items.forEach(function(p){
-    var d = p.dist[0];
-    h += '<button class="row" data-id="'+p.id+'"><span class="dot '+mainTag(p)+'"></span><span><b>'+esc(p.name)+'</b><small>'+esc(d[1])+' · '+esc(d[0])+'</small></span><span class="arr">'+ord(p.arr)+'</span></button>';
+    var d = p.dist[0], sub = d ? esc(d[1])+", "+esc(d[0]) : esc(p.note || (p.type==="restaurant"?"Restaurant":"Bistrot"));
+    h += '<button class="ligne" data-id="'+p.id+'"><span class="p '+mainTag(p)+'"></span><span><strong>'+esc(p.name)+'</strong><span>'+sub+'</span></span><span class="a">'+ord(p.arr)+'</span></button>';
   });
   $("#v-list").innerHTML = h;
 }
 function gmapsPlace(p){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+", "+p.addr+", Paris"); }
 function renderPlace(){
   var p = byId[state.sel];
-  if(!p){ $("#v-place").innerHTML = '<p class="muted">Touchez un repère sur la carte ou une ligne de la liste pour afficher sa fiche.</p>'; return; }
+  if(!p){ $("#v-place").innerHTML = '<p>Touchez un point sur la carte ou une ligne de la liste pour ouvrir sa fiche.</p>'; return; }
   var inR = state.route.indexOf(p.id)>=0;
-  var h = '<div class="card"><div class="kicker">'+p.tags.map(function(t){return TAGLABEL[t];}).join(" · ")+'</div>'
-    + '<h2>'+esc(p.name)+'</h2>'
-    + '<div class="muted">'+esc(p.addr)+', Paris '+ord(p.arr)+(p.who ? ' · '+esc(p.who) : '')+'</div>'
-    + '<ul class="dist">'+p.dist.map(function(d){ return '<li><span class="y">'+esc(d[0])+'</span><span>'+esc(d[1])+'</span></li>'; }).join("")+'</ul>'
-    + '<div class="actions">'
-    + '<button class="btn '+(inR?"":"primary")+'" id="pToggle">'+(inR?"Retirer du parcours":"+ Ajouter au parcours")+'</button>'
-    + '<button class="btn brass" id="pNear">Parcours de 4 autour</button>'
-    + '<a class="btn" target="_blank" rel="noopener" href="'+gmapsPlace(p)+'">Voir dans Maps ↗</a>'
-    + '</div><div class="note">Distinction relevée dans la presse, à la date indiquée. Vérifiez que l\'adresse est toujours ouverte avant d\'y aller.</div></div>';
+  var h = '<div class="plaque"><span class="arrt">'+(p.arr ? ord(p.arr)+' arr.' : 'Paris')+'</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.addr)+'</p></div>';
+  if(p.dist.length) h += '<ul class="titres">'+p.dist.map(function(d){ var or = !/^Palmarès|^Cinq/.test(d[1]); return '<li'+(or?' class="or"':'')+'><span class="an">'+esc(d[0])+'</span><span>'+esc(d[1])+'</span></li>'; }).join("")+'</ul>';
+  if(p.who) h += '<p class="qui">'+esc(p.who)+'</p>';
+  if(p.note) h += '<p class="qui"><strong>'+esc(p.note)+'</strong></p>';
+  if(p.comment) h += '<p class="qui">'+esc(p.comment)+'</p>';
+  h += '<div class="actions">'
+    + '<button class="btn '+(inR?"":"plein")+'" id="pToggle">'+(inR?"Retirer du parcours":"Ajouter au parcours")+'</button>'
+    + '<button class="btn" id="pNear">Composer un parcours autour</button>'
+    + '<a class="btn" target="_blank" rel="noopener" href="'+gmapsPlace(p)+'">Ouvrir dans Google Maps</a>'
+    + (p.url ? '<a class="btn" target="_blank" rel="noopener" href="'+esc(p.url)+'">Voir la page source</a>' : '')
+    + '</div>';
+  h += p.tags.indexOf("perso")>=0 ? '<p class="info">Adresse de votre sélection, visible sur cet appareil seulement.</p>'
+       : '<p class="info">Distinction relevée dans la presse à la date indiquée. Vérifiez que l\'adresse est toujours ouverte.</p>';
   $("#v-place").innerHTML = h;
 }
 
@@ -287,7 +330,7 @@ function hav(a,b){ var dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), s=Math.sin(
 function pts(){ var a = state.route.map(function(id){ return byId[id]; }); if(state.fromMe && state.me) a.unshift({lat:state.me.lat,lon:state.me.lon,name:"Ma position",me:true}); return a; }
 function pathLen(a){ var d=0; for(var i=1;i<a.length;i++) d+=hav(a[i-1],a[i]); return d; }
 function optimize(){
-  if(state.route.length<3 && !(state.fromMe&&state.me&&state.route.length>1)){ toast("Ajoutez au moins trois étapes pour optimiser l'ordre."); return; }
+  if(state.route.length<3 && !(state.fromMe&&state.me&&state.route.length>1)){ say("Ajoutez au moins trois étapes pour optimiser l'ordre."); return; }
   var all = state.route.map(function(id){ return byId[id]; });
   var start = (state.fromMe && state.me) ? {lat:state.me.lat,lon:state.me.lon} : all.shift();
   var path = [start], rest = all.slice();
@@ -299,19 +342,19 @@ function optimize(){
       if(pathLen(cand) < pathLen(path)-1){ path=cand; improved=true; }
     } }
   state.route = path.filter(function(p){ return p.id; }).map(function(p){ return p.id; });
-  commitRoute(); toast("Ordre optimisé pour limiter la marche.");
+  commitRoute(); say("Ordre optimisé.");
 }
 function fmtKm(m){ return m<950 ? Math.round(m/10)*10+" m" : (m/1000).toFixed(1).replace(".",",")+" km"; }
-function fmtMin(s){ var m=Math.round(s/60); return m<60 ? m+" min" : Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"); }
+function fmtMin(s){ var m=Math.max(1,Math.round(s/60)); return m<60 ? m+" min" : Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"); }
 var reqId = 0;
 function drawRoute(){
   if(routeLine){ map.removeLayer(routeLine); routeLine=null; }
-  var a = pts(); state.leg = null;
+  var a = pts(); state.leg = null; state.legs = null;
   if(a.length<2){ renderRoute(); return; }
-  var straight = a.map(function(p){ return [p.lat,p.lon]; });
-  var est = pathLen(a)*1.3;
-  state.leg = {dist:est, dur:est/1.33, approx:true};
-  routeLine = L.polyline(straight,{color:"#1F4A3A",weight:4,opacity:.75,dashArray:"6 8"}).addTo(map);
+  var est = pathLen(a)*1.3, legs=[];
+  for(var i=1;i<a.length;i++) legs.push(hav(a[i-1],a[i])*1.3);
+  state.leg = {dist:est, approx:true}; state.legs = legs;
+  routeLine = L.polyline(a.map(function(p){ return [p.lat,p.lon]; }),{color:"#2F6B4F",weight:4,opacity:.8,dashArray:"2 9",lineCap:"round"}).addTo(map);
   renderRoute();
   var my = ++reqId, coords = a.map(function(p){ return p.lon.toFixed(6)+","+p.lat.toFixed(6); }).join(";");
   fetch("https://routing.openstreetmap.de/routed-foot/route/v1/foot/"+coords+"?overview=full&geometries=geojson")
@@ -320,10 +363,10 @@ function drawRoute(){
       if(my!==reqId || !j.routes || !j.routes[0]) return;
       var rt = j.routes[0];
       if(routeLine) map.removeLayer(routeLine);
-      routeLine = L.polyline(rt.geometry.coordinates.map(function(c){ return [c[1],c[0]]; }),{color:"#1F4A3A",weight:5,opacity:.85}).addTo(map);
-      state.leg = {dist:rt.distance, dur:rt.distance/1.33, approx:false};
+      routeLine = L.polyline(rt.geometry.coordinates.map(function(c){ return [c[1],c[0]]; }),{color:"#2F6B4F",weight:5,opacity:.9}).addTo(map);
+      state.leg = {dist:rt.distance, approx:false}; state.legs = (rt.legs||[]).map(function(l){ return l.distance; });
       renderRoute();
-    }).catch(function(){ /* on garde l'estimation à vol d'oiseau */ });
+    }).catch(function(){ /* sans réponse du serveur, l'estimation à vol d'oiseau reste affichée */ });
 }
 function gmapsDir(){
   var a = pts(); if(a.length<2) return null;
@@ -333,36 +376,40 @@ function gmapsDir(){
   return u;
 }
 var SUGG = [
-  {t:"Le 7e en bistrots", s:"de l'Université à Ségur", f:function(p){ return p.arr===7 && p.type==="bistrot"; }},
-  {t:"Grandes tables du 8e", s:"Triangle d'or et Champs-Élysées", f:function(p){ return p.arr===8 && p.tags.indexOf("table")>=0; }},
-  {t:"9e, de Saint-Georges à Pigalle", s:"bistrots et jeunes tables", f:function(p){ return p.arr===9; }},
-  {t:"11e, Oberkampf – Faidherbe", s:"le quartier le plus primé", f:function(p){ return p.arr===11; }},
-  {t:"Saint-Germain (6e)", s:"rive gauche à pied", f:function(p){ return p.arr===6; }},
-  {t:"Lauréats récents", s:"2025 et édition 2027", f:function(p){ return p.dist.some(function(d){ return d[0]==="2025"||d[0]==="éd. 2027"; }); }}
+  {t:"Le 7e en bistrots", f:function(p){ return p.arr===7 && p.type==="bistrot" && p.dist.length; }},
+  {t:"Grandes tables du 8e", f:function(p){ return p.arr===8 && p.tags.indexOf("table")>=0; }},
+  {t:"Le 9e, de Saint-Georges à Pigalle", f:function(p){ return p.arr===9 && p.dist.length; }},
+  {t:"Le 11e, d'Oberkampf à Faidherbe", f:function(p){ return p.arr===11 && p.dist.length; }},
+  {t:"Saint-Germain, rive gauche", f:function(p){ return p.arr===6 && p.dist.length; }},
+  {t:"Lauréats de 2025 et de l'édition 2027", f:function(p){ return p.dist.some(function(d){ return d[0]==="2025"||d[0]==="éd. 2027"; }); }}
 ];
 function renderRoute(){
   var n = state.route.length, h = "";
   $("#routeN").textContent = n;
   if(!n){
-    h += '<h2>Composer un parcours</h2><p class="muted">Ajoutez des adresses depuis leur fiche, ou partez d\'une suggestion. L\'ordre peut ensuite être optimisé pour marcher le moins possible.</p><h3>Suggestions</h3><div class="sugg">';
-    SUGG.forEach(function(s,i){ var c = PLACES.filter(s.f).length; h += '<button data-sugg="'+i+'"><b>'+esc(s.t)+'</b><small>'+esc(s.s)+' · '+Math.min(c,8)+' étapes</small></button>'; });
-    h += '</div>';
-    $("#v-route").innerHTML = h; return;
+    h += '<h2>Composer un parcours</h2><p class="aide">Ajoutez des adresses depuis leur fiche, ou partez d\'un parcours tout fait. L\'ordre peut ensuite être optimisé pour marcher le moins possible.</p><h3>Parcours tout faits</h3><div class="idees">';
+    SUGG.forEach(function(s,i){ var c = Math.min(PLACES.filter(s.f).length,8); h += '<button data-sugg="'+i+'"><strong>'+esc(s.t)+'</strong><span>'+c+' étapes</span></button>'; });
+    $("#v-route").innerHTML = h+'</div>'; return;
   }
-  h += '<h2>Mon parcours</h2><div class="muted">'+n+' étape'+(n>1?"s":"")+(state.fromMe&&state.me ? " · départ de ma position" : "")+'</div>';
-  if(state.leg) h += '<div class="totals"><div><b>'+fmtKm(state.leg.dist)+'</b><span>à pied'+(state.leg.approx?" (estim.)":"")+'</span></div><div><b>'+fmtMin(state.leg.dur)+'</b><span>de marche</span></div></div>';
+  var a = pts(), off = (state.fromMe&&state.me) ? 1 : 0;
+  h += '<h2>Mon parcours</h2>';
+  if(off) h += '<p class="aide">Départ de votre position.</p>';
+  h += '<ol class="etapes">';
   state.route.forEach(function(id,i){
-    var p = byId[id];
-    h += '<div class="stop"><span class="num">'+(i+1)+'</span><span class="txt" data-id="'+id+'"><b>'+esc(p.name)+'</b><small>'+esc(p.addr)+' · '+ord(p.arr)+'</small></span>'
-      + '<button data-up="'+i+'" aria-label="Monter" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" aria-label="Descendre" '+(i===n-1?"disabled":"")+'>↓</button><button data-del="'+i+'" aria-label="Retirer">✕</button></div>';
+    var p = byId[id], leg = state.legs && state.legs[i+off-1];
+    if(leg!=null && (i>0||off)) h += '<li class="entre"><span class="trajet">'+fmtKm(leg)+', '+fmtMin(leg/1.33)+'</span></li>';
+    h += '<li><span class="n">'+(i+1)+'</span><button class="t" data-id="'+id+'"><strong>'+esc(p.name)+'</strong><span>'+esc(p.addr)+', '+ord(p.arr)+'</span></button>'
+      + '<span class="m"><button data-up="'+i+'" aria-label="Monter '+esc(p.name)+'" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" aria-label="Descendre '+esc(p.name)+'" '+(i===n-1?"disabled":"")+'>↓</button><button data-del="'+i+'" aria-label="Retirer '+esc(p.name)+'">✕</button></span></li>';
   });
+  h += '</ol>';
+  if(state.leg) h += '<div class="total"><span>Total à pied'+(state.leg.approx?", estimé":"")+'</span><span>'+fmtKm(state.leg.dist)+', '+fmtMin(state.leg.dist/1.33)+'</span></div>';
   var g = gmapsDir();
-  h += '<div class="actions"><button class="btn primary" id="rOpt">Optimiser l\'ordre</button>'
+  h += '<div class="actions"><button class="btn plein" id="rOpt">Optimiser l\'ordre</button>'
+    + (g ? '<a class="btn" target="_blank" rel="noopener" href="'+g+'">Ouvrir dans Google Maps</a>' : '')
     + '<button class="btn" id="rMe">'+(state.fromMe?"Ne plus partir de ma position":"Partir de ma position")+'</button>'
-    + (g ? '<a class="btn brass" target="_blank" rel="noopener" href="'+g+'">Ouvrir dans Google Maps ↗</a>' : '')
-    + '<button class="btn" id="rShare">Copier le lien</button><button class="btn ghost" id="rClear">Vider</button></div>';
-  if(n>4) h += '<div class="note">Sur téléphone, Google Maps peut ne garder que les premières étapes intermédiaires : au-delà de quatre arrêts, ouvrez le parcours en deux fois.</div>';
-  if(n<2 && !(state.fromMe&&state.me)) h += '<div class="note">Ajoutez une deuxième adresse pour tracer l\'itinéraire.</div>';
+    + '<button class="btn" id="rShare">Copier le lien</button><button class="btn discret" id="rClear">Vider le parcours</button></div>';
+  if(n>4) h += '<p class="info">Sur téléphone, Google Maps peut ne garder que les premières étapes : au-delà de quatre arrêts, ouvrez le parcours en deux fois.</p>';
+  if(a.length<2) h += '<p class="info">Ajoutez une deuxième adresse pour tracer l\'itinéraire.</p>';
   $("#v-route").innerHTML = h;
 }
 function commitRoute(){
@@ -370,11 +417,11 @@ function commitRoute(){
   try{ history.replaceState(null,"", state.route.length ? "#p="+state.route.join(",") : location.pathname+location.search); }catch(e){}
   refreshMarkers(); drawRoute(); renderPlace();
 }
-function addStop(id){ if(state.route.indexOf(id)<0){ if(state.route.length>=12){ toast("Douze étapes au maximum."); return; } state.route.push(id); commitRoute(); toast(byId[id].name+" ajouté au parcours."); } }
+function addStop(id){ if(state.route.indexOf(id)<0){ if(state.route.length>=12){ say("Un parcours compte douze étapes au plus. Retirez-en une pour en ajouter."); return; } state.route.push(id); commitRoute(); say("Ajouté au parcours."); } }
+function fitRoute(){ if(state.route.length>1) map.fitBounds(L.latLngBounds(state.route.map(function(id){ return [byId[id].lat,byId[id].lon]; })),{paddingTopLeft:[isWide()?430:30,40],paddingBottomRight:[30,isWide()?40:Math.round(window.innerHeight*.5)]}); }
 function setRoute(ids, announce){
-  state.route = ids.filter(function(id){ return byId[id]; }).slice(0,12); commitRoute();
-  if(state.route.length>1){ map.fitBounds(L.latLngBounds(state.route.map(function(id){ return [byId[id].lat,byId[id].lon]; })),{paddingTopLeft:[isWide()?420:30,40],paddingBottomRight:[30,isWide()?40:260]}); }
-  view("route"); if(!isWide()) sheet("half"); if(announce) toast(announce);
+  state.route = ids.filter(function(id){ return byId[id]; }).slice(0,12); commitRoute(); fitRoute();
+  view("route"); if(!isWide()) sheet("mi"); if(announce) say(announce);
 }
 function tourFrom(list){
   if(!list.length) return [];
@@ -386,66 +433,77 @@ function nearTour(id){
   var p = byId[id], pool = PLACES.filter(function(x){ return x.id!==id && visible(x); });
   if(pool.length<3) pool = PLACES.filter(function(x){ return x.id!==id; });
   pool.sort(function(a,b){ return hav(p,a)-hav(p,b); });
-  setRoute([id].concat(pool.slice(0,3).map(function(x){ return x.id; })), "Parcours de quatre adresses autour de "+p.name+".");
-  optimizeQuiet();
+  setRoute([id].concat(pool.slice(0,3).map(function(x){ return x.id; })), "Parcours de quatre adresses composé.");
+  quiet = true; try{ optimize(); } finally { quiet = false; } fitRoute();
 }
-function optimizeQuiet(){ var keep = toast; toast = function(){}; try{ optimize(); } finally { toast = keep; } }
 
 /* ---------- Sélection ---------- */
 function select(id, pan){
   state.sel = id; refreshMarkers(); renderPlace(); view("place");
-  if(!isWide()) sheet("half");
-  if(pan){ var p = byId[id], z = Math.max(map.getZoom(),15); map.setView([p.lat,p.lon], z, {animate:true}); if(!isWide()) setTimeout(function(){ map.panBy([0, map.getSize().y*0.2],{animate:true}); },60); }
+  if(!isWide()) sheet("mi");
+  if(pan){ var p = byId[id], z = Math.max(map.getZoom(),15); map.setView([p.lat,p.lon], z, {animate:true}); if(!isWide()) setTimeout(function(){ map.panBy([0, map.getSize().y*0.22],{animate:true}); },60); }
 }
 
 /* ---------- Événements ---------- */
-document.querySelectorAll(".chip").forEach(function(c){ c.addEventListener("click",function(){
+document.querySelectorAll(".puce").forEach(function(c){ c.addEventListener("click",function(){
   var t=c.dataset.tag; state.tags[t]=!state.tags[t]; c.setAttribute("aria-pressed", state.tags[t]?"true":"false"); refreshMarkers(); renderList(); view("list");
 }); });
 var arrs = {}; PLACES.forEach(function(p){ if(p.arr) arrs[p.arr]=(arrs[p.arr]||0)+1; });
 Object.keys(arrs).map(Number).sort(function(a,b){return a-b;}).forEach(function(a){ var o=document.createElement("option"); o.value=String(a); o.textContent=ord(a)+" ("+arrs[a]+")"; $("#selArr").appendChild(o); });
-$("#selArr").addEventListener("change",function(e){
-  state.arr=e.target.value; refreshMarkers(); renderList(); view("list");
-  var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?420:30,40],paddingBottomRight:[30,isWide()?40:120],maxZoom:16});
-});
-$("#q").addEventListener("input",function(e){ state.q=e.target.value.trim(); refreshMarkers(); renderList(); view("list"); if(!isWide() && state.q) sheet("half"); });
-document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click",function(){ view(t.dataset.view); if(!isWide() && !document.body.classList.contains("full")) sheet("half"); }); });
-$("#grab").addEventListener("click",function(){ var b=document.body.classList; sheet(b.contains("full") ? null : (b.contains("half") ? "full" : "half")); });
+function fitVisible(maxZoom){ var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?430:24,30],paddingBottomRight:[24,isWide()?30:110],maxZoom:maxZoom||17}); }
+$("#selArr").addEventListener("change",function(e){ state.arr=e.target.value; refreshMarkers(); renderList(); view("list"); fitVisible(16); });
+$("#q").addEventListener("input",function(e){ state.q=e.target.value.trim(); refreshMarkers(); renderList(); view("list"); if(!isWide() && state.q) sheet("mi"); });
+document.querySelectorAll(".onglet").forEach(function(t){ t.addEventListener("click",function(){ view(t.dataset.view); if(!isWide() && !document.body.classList.contains("haut")) sheet("mi"); }); });
+$("#grab").addEventListener("click",function(){ var b=document.body.classList; sheet(b.contains("haut") ? null : (b.contains("mi") ? "haut" : "mi")); });
 map.on("click",function(){ if(!isWide()) sheet(null); });
-$("#btnRoute").addEventListener("click",function(){ view("route"); if(!isWide()) sheet(document.body.classList.contains("full")?"full":"half"); });
+$("#btnRoute").addEventListener("click",function(){ view("route"); if(!isWide()) sheet(document.body.classList.contains("haut")?"haut":"mi"); });
 $("#btnAbout").addEventListener("click",function(){ $("#about").showModal(); });
 $("#aboutClose").addEventListener("click",function(){ $("#about").close(); });
-$("#btnFit").addEventListener("click",function(){ var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?420:20,30],paddingBottomRight:[20,isWide()?30:110]}); });
+$("#btnFit").addEventListener("click",function(){ fitVisible(); });
 function locate(cb){
-  if(!navigator.geolocation){ toast("La géolocalisation n'est pas disponible sur cet appareil."); return; }
+  if(!navigator.geolocation){ say("Cet appareil ne donne pas accès à la position."); return; }
   navigator.geolocation.getCurrentPosition(function(pos){
     state.me={lat:pos.coords.latitude, lon:pos.coords.longitude};
-    if(!meMarker) meMarker=L.marker([state.me.lat,state.me.lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}).addTo(map); else meMarker.setLatLng([state.me.lat,state.me.lon]);
+    if(!meMarker) meMarker=L.marker([state.me.lat,state.me.lon],{icon:L.divIcon({className:"",html:'<div class="moi"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}).addTo(map); else meMarker.setLatLng([state.me.lat,state.me.lon]);
     cb && cb();
-  },function(){ toast("Position indisponible : autorisez la localisation pour cette page."); },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  },function(){ say("Position refusée. Autorisez la localisation pour cette page dans les réglages du navigateur."); },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
 $("#btnLocate").addEventListener("click",function(){ locate(function(){ map.setView([state.me.lat,state.me.lon],15); }); });
 
-$("#v-list").addEventListener("click",function(e){ var r=e.target.closest(".row"); if(r) select(r.dataset.id,true); });
+$("#btnImport").addEventListener("click",function(){ $("#fileImport").click(); });
+$("#fileImport").addEventListener("change",function(e){
+  var f = e.target.files && e.target.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var data; try{ data = JSON.parse(rd.result); }catch(err){ $("#about").close(); say("Ce fichier n'est pas un JSON lisible. Choisissez le fichier d'adresses."); return; }
+    var ok = cleanPerso(Array.isArray(data) ? data : (data && data.places));
+    if(!ok.length){ $("#about").close(); say("Aucune adresse utilisable dans ce fichier : il faut un nom, une latitude et une longitude par ligne."); return; }
+    if(!store.set("carnet.perso", ok)){ $("#about").close(); say("Le navigateur a refusé l'enregistrement. Quittez la navigation privée et recommencez."); return; }
+    location.reload();
+  };
+  rd.readAsText(f);
+});
+$("#btnForget").addEventListener("click",function(){ store.del("carnet.perso"); store.set("carnet.route", state.route.filter(function(id){ return id.indexOf("x-")!==0; })); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} location.reload(); });
+
+$("#v-list").addEventListener("click",function(e){ var r=e.target.closest(".ligne"); if(r) select(r.dataset.id,true); });
 $("#v-place").addEventListener("click",function(e){
-  if(e.target.closest("#pToggle")){ var i=state.route.indexOf(state.sel); if(i>=0){ state.route.splice(i,1); commitRoute(); } else addStop(state.sel); }
+  if(e.target.closest("#pToggle")){ var i=state.route.indexOf(state.sel); if(i>=0){ state.route.splice(i,1); commitRoute(); say("Retiré du parcours."); } else addStop(state.sel); }
   if(e.target.closest("#pNear")) nearTour(state.sel);
 });
 $("#v-route").addEventListener("click",function(e){
-  var b=e.target.closest("button"), t=e.target.closest(".txt");
-  if(t && t.dataset.id){ select(t.dataset.id,true); return; }
-  if(!b) return;
+  var b=e.target.closest("button"); if(!b) return;
+  if(b.classList.contains("t")){ select(b.dataset.id,true); return; }
   var r=state.route, i;
-  if(b.dataset.sugg!=null){ var s=SUGG[+b.dataset.sugg]; setRoute(tourFrom(PLACES.filter(s.f)), s.t+" : parcours chargé."); return; }
+  if(b.dataset.sugg!=null){ var s=SUGG[+b.dataset.sugg]; setRoute(tourFrom(PLACES.filter(s.f)), "Parcours chargé."); return; }
   if(b.dataset.up!=null){ i=+b.dataset.up; r.splice(i-1,0,r.splice(i,1)[0]); commitRoute(); }
   else if(b.dataset.down!=null){ i=+b.dataset.down; r.splice(i+1,0,r.splice(i,1)[0]); commitRoute(); }
   else if(b.dataset.del!=null){ r.splice(+b.dataset.del,1); commitRoute(); }
   else if(b.id==="rOpt") optimize();
-  else if(b.id==="rClear"){ state.route=[]; state.fromMe=false; commitRoute(); }
-  else if(b.id==="rMe"){ if(state.fromMe){ state.fromMe=false; drawRoute(); } else locate(function(){ state.fromMe=true; drawRoute(); toast("Départ fixé sur votre position."); }); }
+  else if(b.id==="rClear"){ state.route=[]; state.fromMe=false; commitRoute(); say("Parcours vidé."); }
+  else if(b.id==="rMe"){ if(state.fromMe){ state.fromMe=false; drawRoute(); } else locate(function(){ state.fromMe=true; drawRoute(); say("Le parcours part de votre position."); }); }
   else if(b.id==="rShare"){
     var url = location.href.split("#")[0]+"#p="+state.route.join(",");
-    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ toast("Lien du parcours copié."); },function(){ window.prompt("Lien du parcours :",url); });
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ say("Lien copié."); },function(){ window.prompt("Lien du parcours :",url); });
   }
 });
 
@@ -455,7 +513,7 @@ var initial = fromHash ? fromHash.split(",") : (store.get("carnet.route")||[]);
 state.route = (Array.isArray(initial)?initial:[]).filter(function(id){ return byId[id]; }).slice(0,12);
 renderList(); renderPlace(); refreshMarkers(); drawRoute();
 if(state.route.length>1 && fromHash){ setRoute(state.route); }
-else if(isWide()) map.fitBounds(L.latLngBounds(PLACES.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[420,20],paddingBottomRight:[20,20]});
+else if(isWide()) fitVisible(14);
 else map.setView([48.8635,2.332],12);
 window.addEventListener("resize",function(){ map.invalidateSize(); });
 })();
