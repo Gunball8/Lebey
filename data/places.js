@@ -136,7 +136,7 @@ window.CARNET_PLACES = [
   "addr": "48 rue de la Folie-Méricourt",
   "lat": 48.863838,
   "lon": 2.37219,
-  "type": "restaurant",
+  "type": "bistrot",
   "tags": [
    "prix"
   ],
@@ -174,7 +174,7 @@ window.CARNET_PLACES = [
   "addr": "12 rue Francœur",
   "lat": 48.890272,
   "lon": 2.342157,
-  "type": "restaurant",
+  "type": "bistrot",
   "tags": [
    "prix"
   ],

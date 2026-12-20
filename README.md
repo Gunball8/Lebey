@@ -1,6 +1,6 @@
 # Carnet de tables — Paris
 
-Carte interactive des tables parisiennes distinguées aux palmarès Lebey, avec composition de parcours à pied.
+Carte interactive des bistrots et restaurants parisiens distingués aux palmarès Lebey : trouver une table, voir pourquoi elle est distinguée, s'y rendre.
 Une seule page statique, pensée d'abord pour le téléphone.
 
 > **Projet personnel et indépendant.** Cette page n'est ni éditée, ni validée, ni sponsorisée par le Guide Lebey ou ses éditeurs.
@@ -22,13 +22,15 @@ Une adresse peut appartenir à plusieurs familles. Chaque fiche donne l'adresse,
 
 ## Fonctions
 
-- Filtres par famille, par arrondissement et par nom.
-- Fiche de chaque adresse, lien vers Google Maps.
-- Distance et temps de marche entre chaque étape du parcours.
+- Un sélecteur de genre à trois positions : Bistrots (ouvert par défaut), Restaurants, Tout. Le choix est mémorisé ; `?t=tout`, `?t=bistrots` ou `?t=restaurants` dans le lien le force.
+- Un interrupteur « Primés » pour ne garder que les adresses ayant reçu un prix ou un coup de cœur.
+- « Près de moi » : centre la carte et trie la liste du plus proche au plus loin.
+- Fiche de chaque adresse : genre, distinctions datées, distance à pied, bouton « Itinéraire » (Google Maps) et trois tables voisines.
+- « Mon carnet » : les tables à essayer, gardées sur l'appareil.
+- Arrondissement et recherche par nom dans l'onglet « Adresses ».
 - Import d'une sélection personnelle, gardée sur l'appareil.
-- Parcours : ajout d'étapes, réordonnancement, optimisation de l'ordre (plus proche voisin puis 2-opt), départ depuis sa position, distance et temps de marche, ouverture dans Google Maps, lien partageable (`#p=…`).
-- « Parcours de 4 autour » : compose un parcours avec les trois adresses les plus proches.
-- Six parcours suggérés par quartier.
+
+Couleurs des points : moutarde pour une adresse primée, bleu pour un bistrot, ardoise pour un restaurant.
 
 ## Ma sélection (adresses privées)
 
@@ -61,8 +63,8 @@ Les adresses postales ont été recoupées avec OpenStreetMap, la Base Adresse N
 - Les palmarès sont datés (2017 à l'édition 2027). Une adresse a pu changer de chef, déménager ou fermer : **vérifier avant de se déplacer**.
 - L'Aube (meilleure carte des vins à Paris 2023) est signalée définitivement fermée et n'apparaît pas.
 - Arrondissements corrigés par rapport à certains articles : Tosca (8e), Habile (10e), 975 (désormais 185 rue Marcadet, 18e).
-- Les temps de marche sont calculés à 4,8 km/h sur la distance piétonne ; sans réponse du serveur d'itinéraires, la page affiche une estimation à vol d'oiseau majorée de 30 %.
-- Sur téléphone, Google Maps peut limiter le nombre d'étapes intermédiaires d'un lien.
+- Les distances à pied sont des estimations : vol d'oiseau majoré de 30 %, à 4,8 km/h.
+- Le genre (bistrot ou restaurant) suit le palmarès quand il existe ; pour les adresses seulement primées, il a été attribué à la main.
 
 ## Fichiers
 
@@ -88,5 +90,5 @@ En local : `python3 -m http.server` dans le dossier, puis ouvrir `http://localho
 
 ## Crédits
 
-Fond de carte © contributeurs OpenStreetMap (ODbL). Carte : Leaflet. Itinéraires piétons : serveur OSRM de la FOSSGIS.
+Fond de carte © contributeurs OpenStreetMap (ODbL). Carte : Leaflet.
 Adresses : Base Adresse Nationale (Licence Ouverte). Police : Bricolage Grotesque (SIL OFL).
