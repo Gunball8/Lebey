@@ -17,7 +17,9 @@ window.CARNET_PLACES = [
     "2025",
     "Meilleur bistrot de Paris"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte du soir 45 à 65 €"
  },
  {
   "id": "janine",
@@ -41,7 +43,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "carte 55 à 75 €"
  },
  {
   "id": "jeanne-aimee",
@@ -65,7 +69,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus du soir 69 à 79 €"
  },
  {
   "id": "oui-mon-general",
@@ -89,26 +95,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
- },
- {
-  "id": "polissons",
-  "name": "Polissons",
-  "arr": 18,
-  "addr": "35 rue Ramey",
-  "lat": 48.889103,
-  "lon": 2.346279,
-  "type": "bistrot",
-  "tags": [
-   "prix"
   ],
-  "who": "Romain Lamon",
-  "dist": [
-   [
-    "2017",
-    "Meilleur bistrot de l'année"
-   ]
-  ]
+  "b": 2,
+  "bn": "carte 50 à 75 €"
  },
  {
   "id": "mantra",
@@ -127,7 +116,9 @@ window.CARNET_PLACES = [
     "éd. 2027",
     "Lebey du meilleur poisson"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus du soir 89 et 145 €"
  },
  {
   "id": "lissit",
@@ -146,7 +137,9 @@ window.CARNET_PLACES = [
     "éd. 2027",
     "Lebey de la meilleure viande ou volaille"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "assiettes de 8 à 19 €"
  },
  {
   "id": "le-clarence",
@@ -165,7 +158,8 @@ window.CARNET_PLACES = [
     "éd. 2027",
     "Lebey du meilleur dessert"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "les-collonges",
@@ -184,7 +178,9 @@ window.CARNET_PLACES = [
     "éd. 2027",
     "Lebey de la première installation"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte 52 à 70 €"
  },
  {
   "id": "le-bon-georges",
@@ -208,7 +204,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "carte 45 à 110 €"
  },
  {
   "id": "machizo",
@@ -232,7 +230,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus 68 à 85 €"
  },
  {
   "id": "mache",
@@ -254,29 +254,6 @@ window.CARNET_PLACES = [
   ]
  },
  {
-  "id": "hemicycle",
-  "name": "Hémicycle",
-  "arr": 7,
-  "addr": "5 rue de Bourgogne",
-  "lat": 48.860041,
-  "lon": 2.318307,
-  "type": "restaurant",
-  "tags": [
-   "prix"
-  ],
-  "who": "Flavio Lucarini · Aurora Storari",
-  "dist": [
-   [
-    "2024",
-    "Meilleure viande ou volaille"
-   ],
-   [
-    "2023",
-    "Meilleur dessert"
-   ]
-  ]
- },
- {
   "id": "lucas-carton",
   "name": "Lucas Carton",
   "arr": 8,
@@ -293,7 +270,9 @@ window.CARNET_PLACES = [
     "2024",
     "Meilleur dessert"
    ]
-  ]
+  ],
+  "b": 4,
+  "bn": "carte 65 à 180 €"
  },
  {
   "id": "mallory-gabsi",
@@ -316,7 +295,9 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : la relève"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus du soir 69 et 110 €"
  },
  {
   "id": "aspic",
@@ -354,7 +335,9 @@ window.CARNET_PLACES = [
     "2024",
     "Première installation"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menu du soir 74 €"
  },
  {
   "id": "ken-yamamoto",
@@ -434,7 +417,9 @@ window.CARNET_PLACES = [
     "2023",
     "Meilleur foie gras"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus du soir 79 à 128 €"
  },
  {
   "id": "source",
@@ -529,7 +514,9 @@ window.CARNET_PLACES = [
     "2023",
     "Meilleur dessert au café"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus 95 à 180 €"
  },
  {
   "id": "ambos",
@@ -548,7 +535,9 @@ window.CARNET_PLACES = [
     "2023",
     "Première installation"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte 50 à 66 €"
  },
  {
   "id": "the-peninsula-paris",
@@ -567,7 +556,8 @@ window.CARNET_PLACES = [
     "2022",
     "Meilleur dessert"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "omar-dhiab",
@@ -605,7 +595,9 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : la relève"
    ]
-  ]
+  ],
+  "b": 4,
+  "bn": "carte 200 à 250 €"
  },
  {
   "id": "la-grande-brasserie",
@@ -662,7 +654,9 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : la table la plus verte"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte, environ 50 €"
  },
  {
   "id": "cafe-max",
@@ -681,7 +675,9 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : la reprise la plus enthousiasmante"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte 50 à 75 €"
  },
  {
   "id": "vaisseau",
@@ -700,7 +696,9 @@ window.CARNET_PLACES = [
     "2024",
     "Coup de cœur : feux d'artifice"
    ]
-  ]
+  ],
+  "b": 4,
+  "bn": "menu du soir 120 €"
  },
  {
   "id": "espadon",
@@ -719,7 +717,8 @@ window.CARNET_PLACES = [
     "2024",
     "Coup de cœur : feux d'artifice"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "plenitude",
@@ -742,7 +741,8 @@ window.CARNET_PLACES = [
     "2023",
     "Cinq meilleurs repas de l'année"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "david-toutain",
@@ -770,7 +770,8 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : le meilleur cuisinier"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "le-cinq",
@@ -793,7 +794,8 @@ window.CARNET_PLACES = [
     "2023",
     "Cinq meilleurs repas de l'année"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "le-gabriel",
@@ -816,7 +818,8 @@ window.CARNET_PLACES = [
     "2023",
     "Cinq meilleurs repas de l'année"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "table",
@@ -844,7 +847,8 @@ window.CARNET_PLACES = [
     "2023",
     "Coup de cœur : l'expérience la plus forte"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "l-ambroisie",
@@ -863,7 +867,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "la-tour-d-argent",
@@ -887,7 +892,8 @@ window.CARNET_PLACES = [
     "2024",
     "Coup de cœur : le grand retour"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "guy-savoy",
@@ -906,7 +912,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "arpege",
@@ -925,7 +932,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "epicure",
@@ -944,7 +952,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "le-grand-restaurant",
@@ -963,7 +972,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "pavillon-ledoyen",
@@ -982,7 +992,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "pierre-gagnaire",
@@ -1001,7 +1012,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "astrance",
@@ -1020,7 +1032,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "le-pre-catelan",
@@ -1039,7 +1052,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "maison-rostang",
@@ -1058,7 +1072,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des restaurants parisiens"
    ]
-  ]
+  ],
+  "b": 4
  },
  {
   "id": "la-poule-au-pot",
@@ -1096,7 +1111,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte, environ 52 à 69 €"
  },
  {
   "id": "les-enfants-rouges",
@@ -1115,26 +1132,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
- },
- {
-  "id": "capitaine",
-  "name": "Capitaine",
-  "arr": 4,
-  "addr": "4 impasse Guéménée",
-  "lat": 48.85407,
-  "lon": 2.365859,
-  "type": "bistrot",
-  "tags": [
-   "bistrot"
   ],
-  "who": null,
-  "dist": [
-   [
-    "2024",
-    "Palmarès des bistrots parisiens"
-   ]
-  ]
+  "b": 2,
+  "bn": "carte 35 à 50 €"
  },
  {
   "id": "maison-cluny",
@@ -1172,7 +1172,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "menus du soir 54 et 72 €"
  },
  {
   "id": "le-bon-saint-pourcain",
@@ -1191,7 +1193,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "carte 75 à 110 €"
  },
  {
   "id": "le-comptoir-du-relais",
@@ -1210,7 +1214,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "de 29 à 65 €"
  },
  {
   "id": "quinsou",
@@ -1229,7 +1235,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menu du soir 95 €"
  },
  {
   "id": "l-affable",
@@ -1248,7 +1256,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "environ 60 €"
  },
  {
   "id": "l-ami-jean",
@@ -1305,7 +1315,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "menu du soir 42 €"
  },
  {
   "id": "escudella",
@@ -1362,7 +1374,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "menus du soir 58 et 80 €"
  },
  {
   "id": "cena",
@@ -1381,7 +1395,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "menus du soir 90 à 150 €"
  },
  {
   "id": "le-marloe",
@@ -1419,7 +1435,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "carte, environ 35 à 40 €"
  },
  {
   "id": "chez-monsieur",
@@ -1514,7 +1532,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "menus du soir 38 et 49 €"
  },
  {
   "id": "frenchie-pigalle",
@@ -1533,7 +1553,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "plats de 7 à 27 €"
  },
  {
   "id": "auberge-pyrenees-cevennes",
@@ -1628,7 +1650,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 3,
+  "bn": "carte 50 à 90 €"
  },
  {
   "id": "jouvence",
@@ -1685,7 +1709,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 1,
+  "bn": "menu 34 €"
  },
  {
   "id": "disciples",
@@ -1780,7 +1806,9 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 1,
+  "bn": "menu du soir 36 €"
  },
  {
   "id": "dilia",
@@ -1799,6 +1827,8 @@ window.CARNET_PLACES = [
     "2024",
     "Palmarès des bistrots parisiens"
    ]
-  ]
+  ],
+  "b": 2,
+  "bn": "menus du soir 55 à 88 €"
  }
 ];

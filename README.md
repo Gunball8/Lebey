@@ -8,13 +8,13 @@ Une seule page statique, pensée d'abord pour le téléphone.
 
 ## Ce que montre la carte
 
-91 adresses situées dans Paris intra-muros, réparties en trois familles :
+88 adresses situées dans Paris intra-muros, réparties en trois familles :
 
 | Famille | Nombre | Contenu |
 |---|---|---|
-| Prix & coups de cœur | 39 | meilleur bistrot de l'année, meilleures créations culinaires, coups de cœur, lauréats de l'édition 2027 |
+| Prix & coups de cœur | 37 | meilleur bistrot de l'année, meilleures créations culinaires, coups de cœur, lauréats de l'édition 2027 |
 | Grandes tables | 16 | palmarès 2024 des restaurants parisiens |
-| Bistrots | 44 | palmarès 2024 des bistrots parisiens |
+| Bistrots | 43 | palmarès 2024 des bistrots parisiens |
 
 Une adresse peut appartenir à plusieurs familles. Chaque fiche donne l'adresse, la personne citée et la liste datée des distinctions.
 
@@ -22,15 +22,26 @@ Une adresse peut appartenir à plusieurs familles. Chaque fiche donne l'adresse,
 
 ## Fonctions
 
-- Un sélecteur de genre à trois positions : Bistrots (ouvert par défaut), Restaurants, Tout. Le choix est mémorisé ; `?t=tout`, `?t=bistrots` ou `?t=restaurants` dans le lien le force.
+- Un filtre de budget à quatre tranches, pour un dîner par personne hors boissons : € moins de 40 €, €€ 40 à 65 €, €€€ 65 à 110 €, €€€€ plus de 110 €. On en choisit une ou plusieurs ; aucune tranche choisie affiche tout. Le choix est mémorisé.
 - Un interrupteur « Primés » pour ne garder que les adresses ayant reçu un prix ou un coup de cœur.
 - « Près de moi » : centre la carte et trie la liste du plus proche au plus loin.
-- Fiche de chaque adresse : genre, distinctions datées, distance à pied, bouton « Itinéraire » (Google Maps) et trois tables voisines.
+- Fiche de chaque adresse : genre, budget, distinctions datées, distance à pied, bouton « Itinéraire » (Google Maps) et trois tables voisines.
 - « Mon carnet » : les tables à essayer, gardées sur l'appareil.
 - Arrondissement et recherche par nom dans l'onglet « Adresses ».
 - Import d'une sélection personnelle, gardée sur l'appareil.
 
 Couleurs des points : moutarde pour une adresse primée, bleu pour un bistrot, ardoise pour un restaurant.
+
+## Budgets
+
+Chaque adresse porte une tranche `b` (1 à 4) et, quand il existe, un relevé `bn` (« carte 45 à 65 € »).
+Règle : premier menu du soir ; à défaut, milieu de la fourchette à la carte.
+
+- 36 adresses ont un prix relevé (Time Out, LesRestos.com, Pudlo, Le Fooding).
+- 19 tables de haute gastronomie sont classées €€€€ sans relevé chiffré.
+- 33 adresses n'ont pas de budget : elles s'affichent sans filtre de budget et sont masquées dès qu'une tranche est choisie.
+
+Les relevés sont de dates variables, certains anciens : ils situent une adresse dans une tranche et ne remplacent pas la carte du jour.
 
 ## Ma sélection (adresses privées)
 
@@ -61,7 +72,7 @@ Les adresses postales ont été recoupées avec OpenStreetMap, la Base Adresse N
 ## Limites à connaître
 
 - Les palmarès sont datés (2017 à l'édition 2027). Une adresse a pu changer de chef, déménager ou fermer : **vérifier avant de se déplacer**.
-- L'Aube (meilleure carte des vins à Paris 2023) est signalée définitivement fermée et n'apparaît pas.
+- Quatre adresses signalées fermées n'apparaissent pas : L'Aube, Polissons, Hémicycle, Capitaine.
 - Arrondissements corrigés par rapport à certains articles : Tosca (8e), Habile (10e), 975 (désormais 185 rue Marcadet, 18e).
 - Les distances à pied sont des estimations : vol d'oiseau majoré de 30 %, à 4,8 km/h.
 - Le genre (bistrot ou restaurant) suit le palmarès quand il existe ; pour les adresses seulement primées, il a été attribué à la main.
@@ -70,7 +81,7 @@ Les adresses postales ont été recoupées avec OpenStreetMap, la Base Adresse N
 
 ```
 index.html        page, styles et logique
-data/places.js    les 91 adresses (nom, arrondissement, adresse, coordonnées, distinctions)
+data/places.js    les 88 adresses (nom, arrondissement, adresse, coordonnées, distinctions)
 ```
 
 Pour ajouter une adresse, ajouter un objet dans `data/places.js` :

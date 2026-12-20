@@ -89,7 +89,8 @@ p{margin:0 0 10px}
 .ligne .p{width:11px;height:11px;border-radius:50%;align-self:center}
 .ligne strong{display:block;font-size:16px;font-weight:600}
 .ligne span span{display:block;color:var(--gris);font-size:13.5px}
-.ligne .a{font-size:13.5px;color:var(--gris);font-variant-numeric:tabular-nums}
+.ligne .a{font-size:13.5px;color:var(--gris);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ligne .a b{display:block;color:var(--ardoise);font-weight:700}
 .p.prix{background:var(--moutarde)}.p.table{background:var(--ardoise)}.p.bistrot{background:var(--email)}.p.perso{background:#fff;box-shadow:inset 0 0 0 3px var(--email)}
 
 /* La plaque : seul élément appuyé de la page */
@@ -128,11 +129,11 @@ dialog ul{padding-left:18px;margin:0 0 10px}
   .filtres{padding:10px 14px}
 }
 
-/* Sélecteur de genre : une seule question, trois réponses */
+/* Budget : quatre tranches, on en choisit une ou plusieurs */
 .seg{flex:none;display:flex;border:1px solid var(--ardoise);border-radius:4px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:14px;color:var(--ardoise)}
 .seg button+button{border-left:1px solid var(--ardoise)}
-.seg button[aria-checked="true"]{background:var(--ardoise);color:#fff;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ardoise);color:#fff;font-weight:600}
 .outilsliste{display:flex;gap:8px;margin:0 0 12px}
 .outilsliste select,.outilsliste input{flex:1;min-width:0;border:1px solid var(--filet);background:#fff;border-radius:4px;padding:6px 10px;font-size:15px;height:38px}
 .genre{font-size:15px;margin:0 0 10px}
@@ -152,10 +153,11 @@ dialog ul{padding-left:18px;margin:0 0 10px}
   </header>
 
   <div class="filtres" role="toolbar" aria-label="Filtres">
-    <div class="seg" role="radiogroup" aria-label="Genre de table">
-      <button role="radio" data-type="bistrot" aria-checked="true">Bistrots</button>
-      <button role="radio" data-type="restaurant" aria-checked="false">Restaurants</button>
-      <button role="radio" data-type="tout" aria-checked="false">Tout</button>
+    <div class="seg" role="group" aria-label="Budget du dîner par personne">
+      <button data-b="1" aria-pressed="false" aria-label="Moins de 40 euros">€</button>
+      <button data-b="2" aria-pressed="false" aria-label="40 à 65 euros">€€</button>
+      <button data-b="3" aria-pressed="false" aria-label="65 à 110 euros">€€€</button>
+      <button data-b="4" aria-pressed="false" aria-label="Plus de 110 euros">€€€€</button>
     </div>
     <button class="puce" id="pucePrime" aria-pressed="false"><i style="background:var(--moutarde)"></i>Primés</button>
     <button class="puce" id="pucePerso" aria-pressed="true" hidden><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--email)"></i>Ma sélection</button>
@@ -199,6 +201,7 @@ dialog ul{padding-left:18px;margin:0 0 10px}
     <ul>
       <li>Ce n'est pas la sélection complète du guide, qui reste la référence.</li>
       <li>Les palmarès sont datés : une adresse a pu changer de chef, déménager ou fermer. Vérifiez avant de vous déplacer.</li>
+      <li>Les budgets (dîner par personne, hors boissons) viennent de relevés publics de dates variables : ils situent une adresse dans une tranche, ils ne remplacent pas la carte du jour.</li>
       <li>Les distances à pied sont des estimations.</li>
     </ul>
     <h3>Ma sélection</h3>
@@ -208,7 +211,7 @@ dialog ul{padding-left:18px;margin:0 0 10px}
       <button class="btn discret" id="btnForget" hidden>Supprimer ma sélection</button>
       <input type="file" id="fileImport" accept=".json,application/json" hidden>
     </div>
-    <p class="aide" style="margin-top:18px">Sources des distinctions : L'Hôtellerie Restauration, Au cœur du CHR, Saveurs, CNews, LesRestos.com. Fond de carte : contributeurs OpenStreetMap. Adresses : Base Adresse Nationale.</p>
+    <p class="aide" style="margin-top:18px">Sources des distinctions : L'Hôtellerie Restauration, Au cœur du CHR, Saveurs, CNews, LesRestos.com. Budgets : Time Out, LesRestos.com, Pudlo, Le Fooding. Fond de carte : contributeurs OpenStreetMap. Adresses : Base Adresse Nationale.</p>
     <div class="actions"><button class="btn plein" id="aboutClose">Fermer</button></div>
   </div>
 </dialog>
@@ -248,11 +251,10 @@ var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c
 var ord = function(n){ return n==null ? "Paris" : (n===1 ? "1er" : n+"e"); };
 var norm = function(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); };
 
-/* Genre affiché : le lien (?t=tout) l'emporte, puis le dernier choix, puis « Bistrots ». */
-var TYPES = {bistrot:1, restaurant:1, tout:1};
-var fromUrl = ({bistrots:"bistrot",bistrot:"bistrot",restaurants:"restaurant",restaurant:"restaurant",tout:"tout"})[(location.search.match(/[?&]t=([a-z]+)/)||[])[1]];
-var savedType = store.get("carnet.type");
-var state = { type: fromUrl || (TYPES[savedType] ? savedType : "bistrot"), prime:false, perso:true, arr:"all", q:"", sel:null, me:null,
+/* Budget : tranches choisies, mémorisées. Aucune tranche choisie = toutes les adresses. */
+var BUDGET = {1:"moins de 40 €", 2:"40 à 65 €", 3:"65 à 110 €", 4:"plus de 110 €"}, EUR = {1:"€",2:"€€",3:"€€€",4:"€€€€"};
+var savedB = store.get("carnet.budget");
+var state = { budget: (Array.isArray(savedB)?savedB:[]).filter(function(b){ return BUDGET[b]; }), prime:false, perso:true, arr:"all", q:"", sel:null, me:null,
   carnet: (store.get("carnet.envies")||[]).filter(function(id){ return byId[id]; }) };
 if(PERSO.length){ $("#pucePerso").hidden=false; $("#btnForget").hidden=false; }
 
@@ -276,10 +278,10 @@ PLACES.forEach(function(p){
   m.on("click",function(){ select(p.id,true); });
   markers[p.id]=m;
 });
-function matchType(p){ return state.type==="tout" || p.type===state.type; }
+function matchBudget(p){ return !state.budget.length || state.budget.indexOf(p.b)>=0; }
 function visible(p){
   if(isPerso(p) && !state.perso) return false;
-  if(!matchType(p)) return false;
+  if(!matchBudget(p)) return false;
   if(state.prime && !isPrime(p)) return false;
   if(state.arr!=="all" && String(p.arr)!==state.arr) return false;
   if(state.q && norm(p.name+" "+(p.who||"")+" "+p.addr).indexOf(norm(state.q))<0) return false;
@@ -314,15 +316,19 @@ function say(msg){ var t=$("#message"); t.textContent=msg; t.classList.add("on")
 
 function row(p, from){
   var d = p.dist[0], sub = d ? esc(d[1])+", "+esc(d[0]) : esc(p.note || (p.type==="restaurant"?"Restaurant":"Bistrot"));
-  var right = from ? fmtKm(walk(from,p)) : ord(p.arr);
+  var right = (p.b ? "<b>"+EUR[p.b]+"</b>" : "") + (from ? fmtKm(walk(from,p)) : ord(p.arr));
   return '<button class="ligne" data-id="'+p.id+'"><span class="p '+colour(p)+'"></span><span><strong>'+esc(p.name)+'</strong><span>'+sub+'</span></span><span class="a">'+right+'</span></button>';
 }
 function renderList(){
   var items = PLACES.filter(visible), me = state.me;
   items.sort(me ? function(a,b){ return hav(me,a)-hav(me,b); } : function(a,b){ return (a.arr||99)-(b.arr||99) || a.name.localeCompare(b.name,"fr"); });
-  var genre = state.type==="bistrot" ? "bistrot" : (state.type==="restaurant" ? "restaurant" : "adresse");
-  var h = '<p class="aide">'+items.length+' '+genre+(items.length>1?"s":"")+(state.prime?(" primé"+(genre==="adresse"?"e":"")+(items.length>1?"s":"")):"")+(me?", du plus proche au plus loin":"")+'</p>';
-  if(!items.length) h += '<p>Aucune adresse ne correspond. Passez sur « Tout », coupez « Primés » ou effacez la recherche.</p>';
+  var pl = items.length>1?"s":"";
+  var h = '<p class="aide">'+items.length+' adresse'+pl+(state.prime?" primée"+pl:"")+(me?", du plus proche au plus loin":"")+'</p>';
+  if(state.budget.length){
+    var sans = PLACES.filter(function(p){ return !p.b && !isPerso(p); }).length;
+    h += '<p class="aide">Dîner par personne, hors boissons : '+state.budget.slice().sort().map(function(b){ return EUR[b]+" "+BUDGET[b]; }).join(" ; ")+'.'+(sans?' Les '+sans+' adresses dont le budget n\'a pas été relevé sont masquées.':'')+'</p>';
+  }
+  if(!items.length) h += '<p>Aucune adresse ne correspond. Élargissez le budget, coupez « Primés » ou effacez la recherche.</p>';
   h += items.map(function(p){ return row(p, me); }).join("");
   $("#listItems").innerHTML = h;
 }
@@ -332,7 +338,7 @@ function renderPlace(){
   if(!p){ $("#v-place").innerHTML = '<p>Touchez un point sur la carte ou une ligne de la liste pour ouvrir sa fiche.</p>'; return; }
   var kept = state.carnet.indexOf(p.id)>=0;
   var h = '<div class="plaque"><span class="arrt">'+(p.arr ? ord(p.arr)+' arr.' : 'Paris')+'</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.addr)+'</p></div>';
-  h += '<p class="genre">'+(p.type==="bistrot"?"Bistrot":"Restaurant")+(state.me ? ', à '+fmtKm(walk(state.me,p))+' de vous, environ '+fmtMin(walk(state.me,p))+' à pied' : '')+'</p>';
+  h += '<p class="genre">'+(p.type==="bistrot"?"Bistrot":"Restaurant")+(p.b ? ', budget '+EUR[p.b]+' ('+esc(p.bn||BUDGET[p.b])+')' : (isPerso(p)?'':', budget non relevé'))+(state.me ? ', à '+fmtKm(walk(state.me,p))+' de vous, environ '+fmtMin(walk(state.me,p))+' à pied' : '')+'</p>';
   if(p.dist.length) h += '<ul class="titres">'+p.dist.map(function(d){ var or = !/^Palmarès|^Cinq/.test(d[1]); return '<li'+(or?' class="or"':'')+'><span class="an">'+esc(d[0])+'</span><span>'+esc(d[1])+'</span></li>'; }).join("")+'</ul>';
   if(p.who) h += '<p class="qui">'+esc(p.who)+'</p>';
   if(p.note) h += '<p class="qui"><strong>'+esc(p.note)+'</strong></p>';
@@ -342,7 +348,7 @@ function renderPlace(){
     + '<button class="btn" id="pKeep">'+(kept?"Retirer de mon carnet":"Ajouter à mon carnet")+'</button>'
     + (p.url ? '<a class="btn" target="_blank" rel="noopener" href="'+esc(p.url)+'">Voir la page source</a>' : '')
     + '</div>';
-  var near = PLACES.filter(function(x){ return x.id!==p.id && matchType(x) && (!isPerso(x) || state.perso); }).sort(function(a,b){ return hav(p,a)-hav(p,b); }).slice(0,3);
+  var near = PLACES.filter(function(x){ return x.id!==p.id && (!isPerso(x) || state.perso); }).sort(function(a,b){ return hav(p,a)-hav(p,b); }).slice(0,3);
   if(near.length) h += '<h3>Tables voisines</h3>'+near.map(function(x){ return row(x, p); }).join("");
   h += isPerso(p) ? '<p class="info">Adresse de votre sélection, visible sur cet appareil seulement.</p>'
        : '<p class="info">Distinction relevée dans la presse à la date indiquée. Vérifiez que l\'adresse est toujours ouverte.</p>';
@@ -370,13 +376,14 @@ function select(id, pan){
 
 /* ---------- Événements ---------- */
 function syncFilters(){
-  document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-checked", b.dataset.type===state.type ? "true":"false"); });
+  document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", state.budget.indexOf(+b.dataset.b)>=0 ? "true":"false"); });
   $("#pucePrime").setAttribute("aria-pressed", state.prime?"true":"false");
   $("#pucePerso").setAttribute("aria-pressed", state.perso?"true":"false");
 }
 function fitVisible(maxZoom){ var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?430:24,30],paddingBottomRight:[24,isWide()?30:110],maxZoom:maxZoom||17}); }
 document.querySelectorAll(".seg button").forEach(function(b){ b.addEventListener("click",function(){
-  state.type=b.dataset.type; store.set("carnet.type",state.type); syncFilters(); refreshAll(); view("list");
+  var v=+b.dataset.b, k=state.budget.indexOf(v); if(k>=0) state.budget.splice(k,1); else state.budget.push(v);
+  store.set("carnet.budget",state.budget); syncFilters(); refreshAll(); view("list");
 }); });
 $("#pucePrime").addEventListener("click",function(){ state.prime=!state.prime; syncFilters(); refreshAll(); view("list"); });
 $("#pucePerso").addEventListener("click",function(){ state.perso=!state.perso; syncFilters(); refreshAll(); view("list"); });
