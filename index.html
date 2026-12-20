@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet de tables — Paris, adresses primées</title>
+<meta name="description" content="Carte interactive indépendante des tables parisiennes distinguées aux palmarès Lebey, avec composition de parcours à pied.">
+<meta name="theme-color" content="#1F4A3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F4A3A'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23B98B2F' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23F5F0E6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --paper:#F5F0E6; --paper-2:#EDE6D6; --line:#D8CEBB;
+  --ink:#1D1B18; --ink-2:#5B564C;
+  --green:#1F4A3A; --green-2:#2E6A53;
+  --brass:#B98B2F; --brass-2:#E9D6A6;
+  --radius:14px; --shadow:0 6px 24px rgba(29,27,24,.16);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+/* En-tête */
+header{background:var(--green);color:var(--paper);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;z-index:1200}
+.brand{flex:1;min-width:0}
+.brand h1{font-family:var(--serif);font-weight:700;font-size:20px;line-height:1.1;margin:0;letter-spacing:.2px;white-space:nowrap}
+.wide{display:none}.narrow{display:inline-block;font-family:var(--serif);font-style:italic;font-weight:700;width:10px;text-align:center}
+.brand p{margin:2px 0 0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{border:1px solid rgba(245,240,230,.35);background:transparent;color:var(--paper);border-radius:999px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.hbtn.solid{background:var(--brass);border-color:var(--brass);color:#1D1B18;font-weight:600}
+.hbtn .n{display:inline-block;min-width:18px;text-align:center;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11px;padding:1px 5px;margin-left:5px}
+
+/* Filtres */
+.filters{background:var(--paper);border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;z-index:1100}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;display:flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip{color:var(--ink-2);opacity:.6}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);opacity:1;font-weight:600}
+.filters select,.filters input{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;height:34px}
+.filters input{width:150px}
+
+/* Carte */
+main{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:var(--paper-2)}
+.leaflet-tile-pane{filter:grayscale(.72) sepia(.28) brightness(1.04) contrast(.94)}
+.leaflet-container{font-family:var(--sans);background:var(--paper-2)}
+.leaflet-control-attribution{font-size:10px;background:rgba(245,240,230,.85)!important}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid var(--paper);box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.pin span{transform:rotate(45deg);font-size:12px;font-weight:700;color:var(--paper);line-height:1}
+.pin.prix{background:var(--brass)} .pin.prix span{color:#1D1B18}
+.pin.table{background:var(--ink)}
+.pin.bistrot{background:var(--green-2)}
+.pin.sel{outline:3px solid var(--brass);outline-offset:2px;z-index:999}
+.pin.stop{background:var(--paper);border-color:var(--green)} .pin.stop span{color:var(--green);font-size:13px}
+.me{width:16px;height:16px;border-radius:50%;background:#2B6CB0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,108,176,.25)}
+.mapbtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);font-size:18px}
+
+/* Panneau */
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:1150;background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(29,27,24,.22);display:flex;flex-direction:column;height:calc(96px + env(safe-area-inset-bottom));transition:height .28s ease;padding-bottom:env(safe-area-inset-bottom)}
+body.half #panel{height:56%}
+body.full #panel{height:90%}
+.grab{flex:none;border:0;background:transparent;padding:8px 0 4px;width:100%}
+.grab:before{content:"";display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto}
+.tabs{flex:none;display:flex;gap:6px;padding:4px 12px 10px;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;background:var(--paper-2);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.tab[aria-selected="true"]{background:var(--green);color:var(--paper)}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.view{display:none}.view.on{display:block}
+h2{font-family:var(--serif);font-size:22px;margin:0 0 4px;line-height:1.15}
+h3{font-family:var(--serif);font-size:16px;margin:18px 0 8px}
+.muted{color:var(--ink-2);font-size:13px}
+.count{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:2px 0 10px}
+
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px dashed var(--line);width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-top:0}
+.row .dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.row b{display:block;font-size:15px}
+.row small{color:var(--ink-2);font-size:12.5px}
+.row .arr{margin-left:auto;flex:none;font-family:var(--serif);font-size:13px;color:var(--ink-2)}
+.dot.prix{background:var(--brass)}.dot.table{background:var(--ink)}.dot.bistrot{background:var(--green-2)}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green-2);font-weight:700}
+.dist{list-style:none;padding:0;margin:10px 0 0}
+.dist li{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px}
+.dist .y{flex:none;min-width:66px;font-family:var(--serif);font-weight:700;color:var(--brass)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--paper)}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:#1D1B18}
+.btn.ghost{border-color:var(--line);color:var(--ink-2)}
+.btn:disabled{opacity:.45}
+
+.stop{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.stop .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--paper);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.stop .txt{flex:1;min-width:0}
+.stop .txt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .txt small{color:var(--ink-2);font-size:12px}
+.stop button{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}
+.totals{display:flex;gap:10px;margin:12px 0}
+.totals div{flex:1;background:var(--paper-2);border-radius:12px;padding:10px 12px}
+.totals b{display:block;font-family:var(--serif);font-size:20px}
+.totals span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.sugg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sugg button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px}
+.sugg b{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.2}
+.sugg small{color:var(--ink-2);font-size:12px}
+.note{font-size:12px;color:var(--ink-2);background:var(--paper-2);border-radius:10px;padding:9px 11px;margin-top:10px}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;font-size:13px;z-index:1300;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center}
+#toast.on{opacity:1}
+
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(29,27,24,.5)}
+dialog .in{padding:20px;max-height:80vh;overflow:auto}
+dialog p,dialog li{font-size:14px;line-height:1.5}
+dialog ul{padding-left:18px}
+
+@media (min-width:900px){
+  #panel{left:14px;top:14px;bottom:14px;right:auto;width:390px;height:auto!important;border-radius:18px;box-shadow:var(--shadow)}
+  .grab{display:none}.tabs{padding-top:12px}
+  .mapbtns{top:14px;right:14px}
+  .brand h1{font-size:24px}
+  .wide{display:inline}.narrow{display:none}
+  .filters{padding:10px 14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>Carnet de tables</h1>
+      <p>Paris · adresses primées<span class="wide"> · carte indépendante</span></p>
+    </div>
+    <button class="hbtn" id="btnAbout" aria-label="À propos et sources"><span class="wide">À propos</span><span class="narrow">i</span></button>
+    <button class="hbtn solid" id="btnRoute">Parcours<span class="n" id="routeN">0</span></button>
+  </header>
+
+  <div class="filters" role="toolbar" aria-label="Filtres">
+    <button class="chip" data-tag="prix" aria-pressed="true"><i style="background:var(--brass)"></i>Prix &amp; coups de cœur</button>
+    <button class="chip" data-tag="table" aria-pressed="true"><i style="background:var(--ink)"></i>Grandes tables</button>
+    <button class="chip" data-tag="bistrot" aria-pressed="true"><i style="background:var(--green-2)"></i>Bistrots</button>
+    <select id="selArr" aria-label="Arrondissement"><option value="all">Tous les arrondissements</option></select>
+    <input id="q" type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom">
+  </div>
+
+  <main>
+    <div id="map" aria-label="Carte de Paris"></div>
+    <div class="mapbtns">
+      <button id="btnLocate" title="Ma position" aria-label="Ma position">◎</button>
+      <button id="btnFit" title="Tout voir" aria-label="Tout voir">⤢</button>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <section id="panel" aria-label="Adresses et parcours">
+      <button class="grab" id="grab" aria-label="Agrandir ou réduire le panneau"></button>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-view="list" aria-selected="true">Adresses</button>
+        <button class="tab" role="tab" data-view="place" aria-selected="false">Fiche</button>
+        <button class="tab" role="tab" data-view="route" aria-selected="false">Parcours</button>
+      </div>
+      <div class="scroll">
+        <div class="view on" id="v-list"></div>
+        <div class="view" id="v-place"></div>
+        <div class="view" id="v-route"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="about">
+  <div class="in">
+    <h2>À propos de cette carte</h2>
+    <p><strong>Projet personnel et indépendant.</strong> Cette page n'est ni éditée, ni validée, ni sponsorisée par le Guide Lebey ou ses éditeurs, et n'en reprend ni les textes, ni les notes, ni l'identité visuelle.</p>
+    <p>Elle situe sur une carte les adresses parisiennes dont une distinction Lebey a été <strong>rendue publique dans la presse</strong> : prix du meilleur bistrot, meilleures créations culinaires, coups de cœur, lauréats de l'édition 2027 et palmarès 2024 des restaurants et bistrots parisiens. Chaque ligne indique l'année ou l'édition concernée.</p>
+    <ul>
+      <li>Ce n'est <strong>pas</strong> la sélection complète du guide (210 adresses dans l'édition 2027) : pour celle-ci, le guide lui-même reste la référence.</li>
+      <li>Les palmarès sont datés : une adresse a pu changer de chef, déménager ou fermer. Vérifiez avant de vous déplacer.</li>
+      <li>Les temps de marche sont des estimations.</li>
+    </ul>
+    <p class="muted">Sources des distinctions : L'Hôtellerie Restauration, Au cœur du CHR, Saveurs, CNews, LesRestos.com (détail dans le README du dépôt). Fond de carte © contributeurs OpenStreetMap. Itinéraires piétons : serveur OSRM de la FOSSGIS. Adresses : Base Adresse Nationale.</p>
+    <div class="actions"><button class="btn primary" id="aboutClose">Fermer</button></div>
+  </div>
+</dialog>
+
+<script src="data/places.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+"use strict";
+var PLACES = (window.CARNET_PLACES||[]).slice();
+var byId = {}; PLACES.forEach(function(p){ byId[p.id]=p; });
+var TAGLABEL = {prix:"Prix & coups de cœur", table:"Grande table", bistrot:"Bistrot"};
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
+var ord = function(n){ return n==null ? "Paris" : (n===1 ? "1er" : n+"e"); };
+var norm = function(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); };
+var store = { get:function(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+var state = { tags:{prix:true,table:true,bistrot:true}, arr:"all", q:"", sel:null, route:[], me:null, fromMe:false, leg:null };
+
+/* ---------- Carte ---------- */
+var map = L.map("map",{zoomControl:false, attributionControl:true}).setView([48.8625,2.335],13);
+L.control.zoom({position:"bottomright"}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
+  attribution:'© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+var markers = {}, routeLine = null, meMarker = null;
+
+function mainTag(p){ return p.tags.indexOf("prix")>=0 ? "prix" : (p.tags.indexOf("table")>=0 ? "table" : "bistrot"); }
+function icon(p){
+  var i = state.route.indexOf(p.id), cls = "pin ", txt = "";
+  if(i>=0){ cls += "stop"; txt = String(i+1); }
+  else { var t = mainTag(p); cls += t; txt = t==="prix" ? "★" : ""; }
+  if(state.sel===p.id) cls += " sel";
+  return L.divIcon({className:"", html:'<div class="'+cls+'"><span>'+txt+'</span></div>', iconSize:[26,26], iconAnchor:[13,24]});
+}
+PLACES.forEach(function(p){
+  var m = L.marker([p.lat,p.lon],{icon:icon(p), title:p.name, keyboard:true});
+  m.on("click",function(){ select(p.id,true); });
+  markers[p.id]=m;
+});
+function visible(p){
+  if(!p.tags.some(function(t){ return state.tags[t]; })) return false;
+  if(state.arr!=="all" && String(p.arr)!==state.arr) return false;
+  if(state.q && norm(p.name+" "+(p.who||"")+" "+p.addr).indexOf(norm(state.q))<0) return false;
+  return true;
+}
+function refreshMarkers(){
+  PLACES.forEach(function(p){
+    var show = visible(p) || state.route.indexOf(p.id)>=0 || state.sel===p.id, m = markers[p.id];
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); m.setIcon(icon(p)); m.setZIndexOffset(state.route.indexOf(p.id)>=0||state.sel===p.id ? 1000 : 0); }
+    else if(map.hasLayer(m)) map.removeLayer(m);
+  });
+}
+
+/* ---------- Panneau ---------- */
+var isWide = function(){ return window.matchMedia("(min-width:900px)").matches; };
+function sheet(mode){ document.body.classList.remove("half","full"); if(mode) document.body.classList.add(mode); }
+function view(name){
+  ["list","place","route"].forEach(function(v){
+    $("#v-"+v).classList.toggle("on", v===name);
+    document.querySelector('.tab[data-view="'+v+'"]').setAttribute("aria-selected", v===name ? "true":"false");
+  });
+  document.querySelector(".scroll").scrollTop = 0;
+}
+function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("on"); },2600); }
+
+function renderList(){
+  var items = PLACES.filter(visible).sort(function(a,b){ return (a.arr||99)-(b.arr||99) || a.name.localeCompare(b.name,"fr"); });
+  var h = '<div class="count">'+items.length+' adresse'+(items.length>1?"s":"")+' sur '+PLACES.length+'</div>';
+  if(!items.length) h += '<p class="muted">Aucune adresse ne correspond à ces filtres.</p>';
+  items.forEach(function(p){
+    var d = p.dist[0];
+    h += '<button class="row" data-id="'+p.id+'"><span class="dot '+mainTag(p)+'"></span><span><b>'+esc(p.name)+'</b><small>'+esc(d[1])+' · '+esc(d[0])+'</small></span><span class="arr">'+ord(p.arr)+'</span></button>';
+  });
+  $("#v-list").innerHTML = h;
+}
+function gmapsPlace(p){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+", "+p.addr+", Paris"); }
+function renderPlace(){
+  var p = byId[state.sel];
+  if(!p){ $("#v-place").innerHTML = '<p class="muted">Touchez un repère sur la carte ou une ligne de la liste pour afficher sa fiche.</p>'; return; }
+  var inR = state.route.indexOf(p.id)>=0;
+  var h = '<div class="card"><div class="kicker">'+p.tags.map(function(t){return TAGLABEL[t];}).join(" · ")+'</div>'
+    + '<h2>'+esc(p.name)+'</h2>'
+    + '<div class="muted">'+esc(p.addr)+', Paris '+ord(p.arr)+(p.who ? ' · '+esc(p.who) : '')+'</div>'
+    + '<ul class="dist">'+p.dist.map(function(d){ return '<li><span class="y">'+esc(d[0])+'</span><span>'+esc(d[1])+'</span></li>'; }).join("")+'</ul>'
+    + '<div class="actions">'
+    + '<button class="btn '+(inR?"":"primary")+'" id="pToggle">'+(inR?"Retirer du parcours":"+ Ajouter au parcours")+'</button>'
+    + '<button class="btn brass" id="pNear">Parcours de 4 autour</button>'
+    + '<a class="btn" target="_blank" rel="noopener" href="'+gmapsPlace(p)+'">Voir dans Maps ↗</a>'
+    + '</div><div class="note">Distinction relevée dans la presse, à la date indiquée. Vérifiez que l\'adresse est toujours ouverte avant d\'y aller.</div></div>';
+  $("#v-place").innerHTML = h;
+}
+
+/* ---------- Parcours ---------- */
+var R = 6371000, rad = function(x){ return x*Math.PI/180; };
+function hav(a,b){ var dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)*Math.sin(dLon/2); return 2*R*Math.asin(Math.sqrt(s)); }
+function pts(){ var a = state.route.map(function(id){ return byId[id]; }); if(state.fromMe && state.me) a.unshift({lat:state.me.lat,lon:state.me.lon,name:"Ma position",me:true}); return a; }
+function pathLen(a){ var d=0; for(var i=1;i<a.length;i++) d+=hav(a[i-1],a[i]); return d; }
+function optimize(){
+  if(state.route.length<3 && !(state.fromMe&&state.me&&state.route.length>1)){ toast("Ajoutez au moins trois étapes pour optimiser l'ordre."); return; }
+  var all = state.route.map(function(id){ return byId[id]; });
+  var start = (state.fromMe && state.me) ? {lat:state.me.lat,lon:state.me.lon} : all.shift();
+  var path = [start], rest = all.slice();
+  while(rest.length){ var last=path[path.length-1], bi=0, bd=Infinity; rest.forEach(function(p,i){ var d=hav(last,p); if(d<bd){bd=d;bi=i;} }); path.push(rest.splice(bi,1)[0]); }
+  var improved = true;
+  while(improved){ improved=false;
+    for(var i=1;i<path.length-1;i++) for(var k=i+1;k<path.length;k++){
+      var cand = path.slice(0,i).concat(path.slice(i,k+1).reverse(), path.slice(k+1));
+      if(pathLen(cand) < pathLen(path)-1){ path=cand; improved=true; }
+    } }
+  state.route = path.filter(function(p){ return p.id; }).map(function(p){ return p.id; });
+  commitRoute(); toast("Ordre optimisé pour limiter la marche.");
+}
+function fmtKm(m){ return m<950 ? Math.round(m/10)*10+" m" : (m/1000).toFixed(1).replace(".",",")+" km"; }
+function fmtMin(s){ var m=Math.round(s/60); return m<60 ? m+" min" : Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"); }
+var reqId = 0;
+function drawRoute(){
+  if(routeLine){ map.removeLayer(routeLine); routeLine=null; }
+  var a = pts(); state.leg = null;
+  if(a.length<2){ renderRoute(); return; }
+  var straight = a.map(function(p){ return [p.lat,p.lon]; });
+  var est = pathLen(a)*1.3;
+  state.leg = {dist:est, dur:est/1.33, approx:true};
+  routeLine = L.polyline(straight,{color:"#1F4A3A",weight:4,opacity:.75,dashArray:"6 8"}).addTo(map);
+  renderRoute();
+  var my = ++reqId, coords = a.map(function(p){ return p.lon.toFixed(6)+","+p.lat.toFixed(6); }).join(";");
+  fetch("https://routing.openstreetmap.de/routed-foot/route/v1/foot/"+coords+"?overview=full&geometries=geojson")
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(j){
+      if(my!==reqId || !j.routes || !j.routes[0]) return;
+      var rt = j.routes[0];
+      if(routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(rt.geometry.coordinates.map(function(c){ return [c[1],c[0]]; }),{color:"#1F4A3A",weight:5,opacity:.85}).addTo(map);
+      state.leg = {dist:rt.distance, dur:rt.distance/1.33, approx:false};
+      renderRoute();
+    }).catch(function(){ /* on garde l'estimation à vol d'oiseau */ });
+}
+function gmapsDir(){
+  var a = pts(); if(a.length<2) return null;
+  var f = function(p){ return p.me ? p.lat+","+p.lon : p.name+", "+p.addr+", Paris"; };
+  var u = "https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+encodeURIComponent(f(a[0]))+"&destination="+encodeURIComponent(f(a[a.length-1]));
+  var mid = a.slice(1,-1).map(f); if(mid.length) u += "&waypoints="+encodeURIComponent(mid.join("|"));
+  return u;
+}
+var SUGG = [
+  {t:"Le 7e en bistrots", s:"de l'Université à Ségur", f:function(p){ return p.arr===7 && p.type==="bistrot"; }},
+  {t:"Grandes tables du 8e", s:"Triangle d'or et Champs-Élysées", f:function(p){ return p.arr===8 && p.tags.indexOf("table")>=0; }},
+  {t:"9e, de Saint-Georges à Pigalle", s:"bistrots et jeunes tables", f:function(p){ return p.arr===9; }},
+  {t:"11e, Oberkampf – Faidherbe", s:"le quartier le plus primé", f:function(p){ return p.arr===11; }},
+  {t:"Saint-Germain (6e)", s:"rive gauche à pied", f:function(p){ return p.arr===6; }},
+  {t:"Lauréats récents", s:"2025 et édition 2027", f:function(p){ return p.dist.some(function(d){ return d[0]==="2025"||d[0]==="éd. 2027"; }); }}
+];
+function renderRoute(){
+  var n = state.route.length, h = "";
+  $("#routeN").textContent = n;
+  if(!n){
+    h += '<h2>Composer un parcours</h2><p class="muted">Ajoutez des adresses depuis leur fiche, ou partez d\'une suggestion. L\'ordre peut ensuite être optimisé pour marcher le moins possible.</p><h3>Suggestions</h3><div class="sugg">';
+    SUGG.forEach(function(s,i){ var c = PLACES.filter(s.f).length; h += '<button data-sugg="'+i+'"><b>'+esc(s.t)+'</b><small>'+esc(s.s)+' · '+Math.min(c,8)+' étapes</small></button>'; });
+    h += '</div>';
+    $("#v-route").innerHTML = h; return;
+  }
+  h += '<h2>Mon parcours</h2><div class="muted">'+n+' étape'+(n>1?"s":"")+(state.fromMe&&state.me ? " · départ de ma position" : "")+'</div>';
+  if(state.leg) h += '<div class="totals"><div><b>'+fmtKm(state.leg.dist)+'</b><span>à pied'+(state.leg.approx?" (estim.)":"")+'</span></div><div><b>'+fmtMin(state.leg.dur)+'</b><span>de marche</span></div></div>';
+  state.route.forEach(function(id,i){
+    var p = byId[id];
+    h += '<div class="stop"><span class="num">'+(i+1)+'</span><span class="txt" data-id="'+id+'"><b>'+esc(p.name)+'</b><small>'+esc(p.addr)+' · '+ord(p.arr)+'</small></span>'
+      + '<button data-up="'+i+'" aria-label="Monter" '+(i===0?"disabled":"")+'>↑</button><button data-down="'+i+'" aria-label="Descendre" '+(i===n-1?"disabled":"")+'>↓</button><button data-del="'+i+'" aria-label="Retirer">✕</button></div>';
+  });
+  var g = gmapsDir();
+  h += '<div class="actions"><button class="btn primary" id="rOpt">Optimiser l\'ordre</button>'
+    + '<button class="btn" id="rMe">'+(state.fromMe?"Ne plus partir de ma position":"Partir de ma position")+'</button>'
+    + (g ? '<a class="btn brass" target="_blank" rel="noopener" href="'+g+'">Ouvrir dans Google Maps ↗</a>' : '')
+    + '<button class="btn" id="rShare">Copier le lien</button><button class="btn ghost" id="rClear">Vider</button></div>';
+  if(n>4) h += '<div class="note">Sur téléphone, Google Maps peut ne garder que les premières étapes intermédiaires : au-delà de quatre arrêts, ouvrez le parcours en deux fois.</div>';
+  if(n<2 && !(state.fromMe&&state.me)) h += '<div class="note">Ajoutez une deuxième adresse pour tracer l\'itinéraire.</div>';
+  $("#v-route").innerHTML = h;
+}
+function commitRoute(){
+  store.set("carnet.route", state.route);
+  try{ history.replaceState(null,"", state.route.length ? "#p="+state.route.join(",") : location.pathname+location.search); }catch(e){}
+  refreshMarkers(); drawRoute(); renderPlace();
+}
+function addStop(id){ if(state.route.indexOf(id)<0){ if(state.route.length>=12){ toast("Douze étapes au maximum."); return; } state.route.push(id); commitRoute(); toast(byId[id].name+" ajouté au parcours."); } }
+function setRoute(ids, announce){
+  state.route = ids.filter(function(id){ return byId[id]; }).slice(0,12); commitRoute();
+  if(state.route.length>1){ map.fitBounds(L.latLngBounds(state.route.map(function(id){ return [byId[id].lat,byId[id].lon]; })),{paddingTopLeft:[isWide()?420:30,40],paddingBottomRight:[30,isWide()?40:260]}); }
+  view("route"); if(!isWide()) sheet("half"); if(announce) toast(announce);
+}
+function tourFrom(list){
+  if(!list.length) return [];
+  var west = list.slice().sort(function(a,b){ return a.lon-b.lon; })[0], path=[west], rest=list.filter(function(p){ return p!==west; });
+  while(rest.length && path.length<8){ var last=path[path.length-1], bi=0, bd=Infinity; rest.forEach(function(p,i){ var d=hav(last,p); if(d<bd){bd=d;bi=i;} }); path.push(rest.splice(bi,1)[0]); }
+  return path.map(function(p){ return p.id; });
+}
+function nearTour(id){
+  var p = byId[id], pool = PLACES.filter(function(x){ return x.id!==id && visible(x); });
+  if(pool.length<3) pool = PLACES.filter(function(x){ return x.id!==id; });
+  pool.sort(function(a,b){ return hav(p,a)-hav(p,b); });
+  setRoute([id].concat(pool.slice(0,3).map(function(x){ return x.id; })), "Parcours de quatre adresses autour de "+p.name+".");
+  optimizeQuiet();
+}
+function optimizeQuiet(){ var keep = toast; toast = function(){}; try{ optimize(); } finally { toast = keep; } }
+
+/* ---------- Sélection ---------- */
+function select(id, pan){
+  state.sel = id; refreshMarkers(); renderPlace(); view("place");
+  if(!isWide()) sheet("half");
+  if(pan){ var p = byId[id], z = Math.max(map.getZoom(),15); map.setView([p.lat,p.lon], z, {animate:true}); if(!isWide()) setTimeout(function(){ map.panBy([0, map.getSize().y*0.2],{animate:true}); },60); }
+}
+
+/* ---------- Événements ---------- */
+document.querySelectorAll(".chip").forEach(function(c){ c.addEventListener("click",function(){
+  var t=c.dataset.tag; state.tags[t]=!state.tags[t]; c.setAttribute("aria-pressed", state.tags[t]?"true":"false"); refreshMarkers(); renderList(); view("list");
+}); });
+var arrs = {}; PLACES.forEach(function(p){ if(p.arr) arrs[p.arr]=(arrs[p.arr]||0)+1; });
+Object.keys(arrs).map(Number).sort(function(a,b){return a-b;}).forEach(function(a){ var o=document.createElement("option"); o.value=String(a); o.textContent=ord(a)+" ("+arrs[a]+")"; $("#selArr").appendChild(o); });
+$("#selArr").addEventListener("change",function(e){
+  state.arr=e.target.value; refreshMarkers(); renderList(); view("list");
+  var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?420:30,40],paddingBottomRight:[30,isWide()?40:120],maxZoom:16});
+});
+$("#q").addEventListener("input",function(e){ state.q=e.target.value.trim(); refreshMarkers(); renderList(); view("list"); if(!isWide() && state.q) sheet("half"); });
+document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click",function(){ view(t.dataset.view); if(!isWide() && !document.body.classList.contains("full")) sheet("half"); }); });
+$("#grab").addEventListener("click",function(){ var b=document.body.classList; sheet(b.contains("full") ? null : (b.contains("half") ? "full" : "half")); });
+map.on("click",function(){ if(!isWide()) sheet(null); });
+$("#btnRoute").addEventListener("click",function(){ view("route"); if(!isWide()) sheet(document.body.classList.contains("full")?"full":"half"); });
+$("#btnAbout").addEventListener("click",function(){ $("#about").showModal(); });
+$("#aboutClose").addEventListener("click",function(){ $("#about").close(); });
+$("#btnFit").addEventListener("click",function(){ var v=PLACES.filter(visible); if(v.length) map.fitBounds(L.latLngBounds(v.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[isWide()?420:20,30],paddingBottomRight:[20,isWide()?30:110]}); });
+function locate(cb){
+  if(!navigator.geolocation){ toast("La géolocalisation n'est pas disponible sur cet appareil."); return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    state.me={lat:pos.coords.latitude, lon:pos.coords.longitude};
+    if(!meMarker) meMarker=L.marker([state.me.lat,state.me.lon],{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}).addTo(map); else meMarker.setLatLng([state.me.lat,state.me.lon]);
+    cb && cb();
+  },function(){ toast("Position indisponible : autorisez la localisation pour cette page."); },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+$("#btnLocate").addEventListener("click",function(){ locate(function(){ map.setView([state.me.lat,state.me.lon],15); }); });
+
+$("#v-list").addEventListener("click",function(e){ var r=e.target.closest(".row"); if(r) select(r.dataset.id,true); });
+$("#v-place").addEventListener("click",function(e){
+  if(e.target.closest("#pToggle")){ var i=state.route.indexOf(state.sel); if(i>=0){ state.route.splice(i,1); commitRoute(); } else addStop(state.sel); }
+  if(e.target.closest("#pNear")) nearTour(state.sel);
+});
+$("#v-route").addEventListener("click",function(e){
+  var b=e.target.closest("button"), t=e.target.closest(".txt");
+  if(t && t.dataset.id){ select(t.dataset.id,true); return; }
+  if(!b) return;
+  var r=state.route, i;
+  if(b.dataset.sugg!=null){ var s=SUGG[+b.dataset.sugg]; setRoute(tourFrom(PLACES.filter(s.f)), s.t+" : parcours chargé."); return; }
+  if(b.dataset.up!=null){ i=+b.dataset.up; r.splice(i-1,0,r.splice(i,1)[0]); commitRoute(); }
+  else if(b.dataset.down!=null){ i=+b.dataset.down; r.splice(i+1,0,r.splice(i,1)[0]); commitRoute(); }
+  else if(b.dataset.del!=null){ r.splice(+b.dataset.del,1); commitRoute(); }
+  else if(b.id==="rOpt") optimize();
+  else if(b.id==="rClear"){ state.route=[]; state.fromMe=false; commitRoute(); }
+  else if(b.id==="rMe"){ if(state.fromMe){ state.fromMe=false; drawRoute(); } else locate(function(){ state.fromMe=true; drawRoute(); toast("Départ fixé sur votre position."); }); }
+  else if(b.id==="rShare"){
+    var url = location.href.split("#")[0]+"#p="+state.route.join(",");
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ toast("Lien du parcours copié."); },function(){ window.prompt("Lien du parcours :",url); });
+  }
+});
+
+/* ---------- Démarrage ---------- */
+var fromHash = (location.hash.match(/p=([a-z0-9,\-]+)/)||[])[1];
+var initial = fromHash ? fromHash.split(",") : (store.get("carnet.route")||[]);
+state.route = (Array.isArray(initial)?initial:[]).filter(function(id){ return byId[id]; }).slice(0,12);
+renderList(); renderPlace(); refreshMarkers(); drawRoute();
+if(state.route.length>1 && fromHash){ setRoute(state.route); }
+else if(isWide()) map.fitBounds(L.latLngBounds(PLACES.map(function(p){return [p.lat,p.lon];})),{paddingTopLeft:[420,20],paddingBottomRight:[20,20]});
+else map.setView([48.8635,2.332],12);
+window.addEventListener("resize",function(){ map.invalidateSize(); });
+})();
+</script>
+</body>
+</html>
